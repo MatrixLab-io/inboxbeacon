@@ -29,15 +29,26 @@ Labels are defined in `.github/labels.json` and synced by the
 
 ## Branch protection for `main`
 
-`.github/rulesets/main.json` describes the intended rules. Import it once
-under **Settings → Rules → Rulesets → New ruleset → Import a ruleset**:
+`.github/rulesets/main.json` holds the ruleset that is active on `main`. To
+recreate it, import the file under **Settings → Rules → Rulesets → New
+ruleset → Import a ruleset**.
 
-- Pull request required, 1 approval, stale approvals dismissed on new commits.
-- Code owner review required.
+Active now, sized for a single maintainer:
+
+- Pull request required. No approval count, because GitHub does not let an
+  author approve their own pull request.
 - Conversations must be resolved.
-- Required checks: `Branch, title and linked issue`, `Type check and build`.
-- Linear history, squash merge only.
+- Linear history: squash or rebase merges only.
 - No force pushes, no deletion.
+
+To add once the workflows are on `main`:
+
+- Required checks: `Branch, title and linked issue`, `Type check and build`.
+
+To add when a second maintainer joins:
+
+- 1 approval, stale approvals dismissed on new commits.
+- Code owner review (needs the `@MatrixLab-io/maintainers` team).
 
 Also recommended in **Settings → General**: allow squash merging only, enable
 "Automatically delete head branches", and enable private vulnerability
