@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { detectedOpens, firstOpen, fmtRel, HOUR, lastOpen, MIN, recipientLabel, statusOf, toCsv } from './lib'
+import {
+  DAY,
+  detectedOpens,
+  firstOpen,
+  fmtDuration,
+  fmtRel,
+  HOUR,
+  lastOpen,
+  MIN,
+  recipientActivity,
+  recipientLabel,
+  statusOf,
+  timeline,
+  toCsv,
+  tokenExpiresAt,
+} from './lib'
 import type { TrackedEmail, TrackEvent } from './types'
 
 const event = (at: number, kind: TrackEvent['kind']): TrackEvent => ({ id: `e${at}`, at, kind, recipientId: 'r1' })
@@ -83,5 +98,76 @@ describe('toCsv', () => {
     expect(lines[1]).toContain('"Quote, ""final"" version"')
     expect(lines[1]).toContain('"Detected open"')
     expect(lines[1].endsWith('"1"')).toBe(true)
+  })
+})
+
+describe('fmtDuration', () => {
+  it('uses the largest whole unit', () => {
+    expect(fmtDuration(20_000)).toBe('less than a minute')
+    expect(fmtDuration(MIN)).toBe('1 minute')
+    expect(fmtDuration(39 * MIN)).toBe('39 minutes')
+    expect(fmtDuration(2 * HOUR + 5 * MIN)).toBe('2 hours')
+    expect(fmtDuration(3 * DAY)).toBe('3 days')
+  })
+})
+
+describe('tokenExpiresAt', () => {
+  it('adds the expiry period to the send time', () => {
+    expect(tokenExpiresAt(email(), 90)).toBe(1_000 + 90 * DAY)
+  })
+})
+
+const two: TrackedEmail['recipients'] = [
+  { id: 'r1', name: 'Priya Nair', email: 'priya@example.com', role: 'to' },
+  { id: 'r2', name: 'Jonas Weber', email: 'jonas@example.com', role: 'cc' },
+]
+const at = (t: number, kind: TrackEvent['kind'], recipientId: string | null, reason?: string): TrackEvent => ({
+  id: `e${t}`,
+  at: t,
+  kind,
+  recipientId,
+  reason,
+})
+
+describe('recipientActivity', () => {
+  it('counts detected opens per recipient and ignores automated requests', () => {
+    const e = email({ recipients: two, events: [at(2_000, 'automated', 'r2'), at(3_000, 'detected', 'r1'), at(4_000, 'detected', 'r1')] })
+    expect(recipientActivity(e).map((a) => [a.opens, a.last])).toEqual([
+      [2, 4_000],
+      [0, null],
+    ])
+  })
+
+  it('does not attribute opens when one copy was shared', () => {
+    const e = email({ recipients: two, sendMode: 'shared', events: [at(3_000, 'detected', null)] })
+    expect(recipientActivity(e).every((a) => a.opens === null && a.last === null)).toBe(true)
+  })
+})
+
+describe('timeline', () => {
+  it('starts with the send and keeps events in order', () => {
+    const e = email({
+      recipients: two,
+      events: [
+        at(2_000, 'automated', 'r2', 'Mail security scanner'),
+        at(3_000, 'detected', 'r1'),
+        at(4_000, 'detected', 'r2'),
+        at(5_000, 'detected', 'r1'),
+      ],
+    })
+    const t = timeline(e)
+    expect(t.map((x) => x.kind)).toEqual(['sent', 'automated', 'detected', 'detected', 'detected'])
+    expect(t[0].text).toBe('Sent from Zoho Mail as a separate copy for each of 2 recipients.')
+    expect(t[1].title).toBe('Possible automated open, Jonas Weber’s copy')
+    expect(t[1].text).toBe('Mail security scanner. Not counted as a detected open.')
+    expect(t[2].text).toBe('First detected open.')
+    expect(t[3].text).toBe('First detected open of this recipient’s copy.')
+    expect(t[4].text).toBe('Most recent detected open.')
+  })
+
+  it('names no recipient for a shared copy', () => {
+    const t = timeline(email({ recipients: two, sendMode: 'shared', events: [at(3_000, 'detected', null)] }))
+    expect(t[0].text).toBe('Sent from Zoho Mail as one copy shared by 2 recipients.')
+    expect(t[1].title).toBe('Detected open')
   })
 })
