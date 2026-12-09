@@ -1,0 +1,24 @@
+'area: dashboard':
+  - changed-files:
+      - any-glob-to-any-file: 'apps/dashboard/**'
+'area: extension':
+  - changed-files:
+      - any-glob-to-any-file: 'apps/extension/**'
+'area: worker':
+  - changed-files:
+      - any-glob-to-any-file: 'apps/worker/**'
+'area: tracking-core':
+  - changed-files:
+      - any-glob-to-any-file: ['packages/tracking-core/**', 'packages/shared/**', 'packages/types/**']
+'area: providers':
+  - changed-files:
+      - any-glob-to-any-file: 'packages/provider-core/**'
+'area: branding':
+  - changed-files:
+      - any-glob-to-any-file: 'assets/**'
+'area: docs':
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '*.md']
+'area: ci':
+  - changed-files:
+      - any-glob-to-any-file: '.github/**'
