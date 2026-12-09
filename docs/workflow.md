@@ -40,6 +40,8 @@ Active now, sized for a single maintainer:
 - Conversations must be resolved.
 - Linear history: squash or rebase merges only.
 - No force pushes, no deletion.
+- Organisation owners and repository admins can always bypass these rules,
+  so a maintainer can never be locked out. Contributors cannot.
 
 To add once the workflows are on `main`:
 
