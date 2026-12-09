@@ -1,0 +1,275 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Design tokens ----------
+   Source of truth: the approved UI mockup. Brand constants live in @theme.
+   Semantic tokens (--ib-*) switch per theme and are exposed to Tailwind as
+   colours, so components never need dark: variants for colour. */
+@theme inline {
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
+
+  --color-ink: #15173a;
+  --color-ink-deep: #0c0d22;
+  --color-hero: #1e1b4b;
+  --color-indigo: #4f46e5;
+  --color-beam: #ffc53d;
+
+  --color-canvas: var(--ib-canvas);
+  --color-surface: var(--ib-surface);
+  --color-sunken: var(--ib-sunken);
+  --color-soft: var(--ib-soft);
+  --color-line: var(--ib-line);
+  --color-edge: var(--ib-edge);
+  --color-fg: var(--ib-fg);
+  --color-muted: var(--ib-muted);
+  --color-subtle: var(--ib-subtle);
+  --color-accent: var(--ib-accent);
+  --color-primary: var(--ib-primary);
+  --color-on-primary: var(--ib-on-primary);
+  --color-danger: var(--ib-danger);
+  --color-series-1: var(--ib-series-1);
+  --color-series-2: var(--ib-series-2);
+
+  --radius-panel: 16px;
+  --radius-control: 12px;
+  --shadow-panel: var(--ib-shadow);
+  --shadow-lift: var(--ib-lift);
+}
+
+:root {
+  --ib-canvas: #f5f6fc;
+  --ib-surface: #ffffff;
+  --ib-sunken: #eceef8;
+  --ib-soft: #e8eaff;
+  --ib-line: #dfe2f0;
+  --ib-edge: rgb(21 23 58 / 0.07);
+  --ib-fg: #15173a;
+  --ib-muted: #50546e;
+  --ib-subtle: #666a88;
+  --ib-accent: #4338ca;
+  --ib-primary: #4f46e5;
+  --ib-on-primary: #ffffff;
+  --ib-danger: #b3261e;
+  --ib-focus: #4338ca;
+  --ib-series-1: #4f46e5;
+  --ib-series-2: #e8890c;
+  --ib-shadow: 0 1px 2px rgb(21 23 58 / 0.05), 0 12px 32px -12px rgb(49 46 150 / 0.22);
+  --ib-lift: 0 1px 2px rgb(21 23 58 / 0.07);
+
+  --st-detected-fg: #4338ca;
+  --st-detected-bg: #e8eaff;
+  --st-automated-fg: #8f4700;
+  --st-automated-bg: #ffedd5;
+  --st-none-fg: #50546e;
+  --st-none-bg: #eceef8;
+  --st-unavailable-fg: #b3261e;
+  --st-unavailable-bg: #fde8e6;
+  color-scheme: light;
+}
+
+.dark {
+  --ib-canvas: #0c0d22;
+  --ib-surface: #15173a;
+  --ib-sunken: #10122c;
+  --ib-soft: #252a63;
+  --ib-line: #2b2f5c;
+  --ib-edge: rgb(255 255 255 / 0.08);
+  --ib-fg: #ebedfa;
+  --ib-muted: #a9adcb;
+  --ib-subtle: #9195b8;
+  --ib-accent: #a5b4fc;
+  --ib-primary: #818cf8;
+  --ib-on-primary: #0c0d22;
+  --ib-danger: #ff9a92;
+  --ib-focus: #a5b4fc;
+  --ib-series-1: #818cf8;
+  --ib-series-2: #d98a1f;
+  --ib-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 32px -12px rgb(0 0 0 / 0.6);
+  --ib-lift: 0 1px 2px rgb(0 0 0 / 0.3);
+
+  --st-detected-fg: #a5b4fc;
+  --st-detected-bg: #252a63;
+  --st-automated-fg: #ffb866;
+  --st-automated-bg: #3a2a14;
+  --st-none-fg: #a9adcb;
+  --st-none-bg: #22254a;
+  --st-unavailable-fg: #ff9a92;
+  --st-unavailable-bg: #3a1d26;
+  color-scheme: dark;
+}
+
+html {
+  background: var(--ib-canvas);
+}
+body {
+  font-family: var(--font-sans);
+  color: var(--ib-fg);
+  background: var(--ib-canvas);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ib-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+button,
+a,
+select,
+input,
+[role='tab'] {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Motion (approved): rise on load, live pulses, eased overlays ---------- */
+@keyframes ib-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ib-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ib-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+@keyframes ib-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.28);
+  }
+}
+@keyframes ib-ping {
+  0% {
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+@keyframes ib-glow {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+@keyframes ib-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes ib-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.rise > * {
+  animation: ib-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.rise > *:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.rise > *:nth-child(3) {
+  animation-delay: 0.14s;
+}
+.rise > *:nth-child(4) {
+  animation-delay: 0.21s;
+}
+.rise > *:nth-child(5) {
+  animation-delay: 0.28s;
+}
+.pop-in {
+  animation: ib-pop 0.24s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.logo-ripple,
+.logo-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.logo-ripple {
+  animation: ib-ripple 2.4s ease-out infinite;
+}
+.logo-dot {
+  animation: ib-beat 2.4s ease-in-out infinite;
+}
+.ping {
+  animation: ib-ping 1.8s ease-out infinite;
+}
+.arcs circle {
+  animation: ib-glow 3.6s ease-in-out infinite;
+}
+.arcs circle:nth-child(2) {
+  animation-delay: 0.45s;
+}
+.arcs circle:nth-child(3) {
+  animation-delay: 0.9s;
+}
+.arcs circle:nth-child(4) {
+  animation-delay: 1.35s;
+}
+.bar {
+  transform-origin: bottom;
+  animation: ib-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.skeleton {
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--ib-sunken) 25%, var(--ib-line) 50%, var(--ib-sunken) 75%);
+  background-size: 200% 100%;
+  animation: ib-shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
