@@ -1,0 +1,89 @@
+name: PR checks
+
+# Enforces "one issue, one branch, one pull request" before a human reviews.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  conventions:
+    name: Branch, title and linked issue
+    runs-on: ubuntu-latest
+    if: github.actor != 'dependabot[bot]'
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request
+            const errors = []
+
+            // 1. Branch name: <type>/<issue-number>-<description>
+            const branch = pr.head.ref
+            const branchMatch = branch.match(/^(feature|fix|docs|refactor|test|chore|ci)\/(\d+)-[a-z0-9]+(?:-[a-z0-9]+)*$/)
+            if (!branchMatch) {
+              errors.push(`Branch \`${branch}\` must be named \`<type>/<issue-number>-<description>\`, for example \`feature/42-notification-center\`. Allowed types: feature, fix, docs, refactor, test, chore, ci.`)
+            }
+
+            // 2. Title: imperative sentence, no prefix, no trailing period
+            const title = pr.title.trim()
+            if (title.length > 72) errors.push(`Title is ${title.length} characters. Keep it to 72 or fewer.`)
+            if (/\.$/.test(title)) errors.push('Title must not end with a period.')
+            if (!/^[A-Z0-9]/.test(title)) errors.push('Title must start with a capital letter.')
+            if (/^[a-z]+(\([^)]*\))?!?:/i.test(title)) errors.push('Title must not use a type prefix such as `feat:` or `Fixed:`. Write a plain imperative sentence.')
+
+            // 3. Template sections filled in
+            const body = (pr.body || '').replace(/<!--[\s\S]*?-->/g, '')
+            const section = (name) => {
+              const m = body.match(new RegExp(`##\\s+${name}\\s*\\n([\\s\\S]*?)(?=\\n##\\s|$)`, 'i'))
+              return m ? m[1].trim() : null
+            }
+            for (const name of ['What changed', 'How to test', 'Screenshots']) {
+              const text = section(name)
+              if (text === null) errors.push(`The "${name}" section is missing. Use the pull request template.`)
+              else if (text === '') errors.push(`The "${name}" section is empty.`)
+            }
+
+            // 4. Exactly one linked issue, matching the branch
+            const refs = [...body.matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi)].map((m) => Number(m[1]))
+            const issues = [...new Set(refs)]
+            if (issues.length === 0) {
+              errors.push('Link the issue this pull request closes: add `Closes #<issue-number>` to the description.')
+            } else if (issues.length > 1) {
+              errors.push(`This pull request closes ${issues.length} issues (${issues.map((n) => '#' + n).join(', ')}). One pull request closes one issue. Split it.`)
+            } else {
+              const number = issues[0]
+              if (branchMatch && Number(branchMatch[2]) !== number) {
+                errors.push(`Branch names issue #${branchMatch[2]} but the description closes #${number}. They must match.`)
+              }
+              try {
+                const { data: issue } = await github.rest.issues.get({ ...context.repo, issue_number: number })
+                const labels = issue.labels.map((l) => (typeof l === 'string' ? l : l.name))
+                if (issue.pull_request) errors.push(`#${number} is a pull request, not an issue.`)
+                else if (issue.state !== 'open') errors.push(`Issue #${number} is closed. Reopen it or link the right issue.`)
+                else if (labels.includes('type: feature') && !labels.includes('status: accepted')) {
+                  errors.push(`Feature issue #${number} has not been accepted yet. Wait for a maintainer to add \`status: accepted\`.`)
+                }
+              } catch (error) {
+                errors.push(`Issue #${number} could not be found in this repository.`)
+              }
+            }
+
+            if (errors.length) {
+              await core.summary
+                .addHeading('This pull request needs changes before review', 3)
+                .addList(errors)
+                .addRaw('See CONTRIBUTING.md for the full rules.')
+                .write()
+              core.setFailed(errors.join('\n'))
+            } else {
+              core.info('All conventions met.')
+            }
