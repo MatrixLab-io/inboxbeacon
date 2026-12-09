@@ -41,13 +41,10 @@ Active now, sized for a single maintainer:
   author approve their own pull request.
 - Conversations must be resolved.
 - Linear history: squash or rebase merges only.
+- Required checks: `Branch, title and linked issue`, `Type check and build`.
 - No force pushes, no deletion.
 - Organisation owners and repository admins can always bypass these rules,
   so a maintainer can never be locked out. Contributors cannot.
-
-To add once the workflows are on `main`:
-
-- Required checks: `Branch, title and linked issue`, `Type check and build`.
 
 To add when a second maintainer joins:
 
