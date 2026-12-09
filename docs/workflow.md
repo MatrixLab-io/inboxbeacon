@@ -8,6 +8,8 @@
 3. Contributor branches from `main`: `<type>/<issue-number>-<description>`.
 4. Contributor opens one pull request that says `Closes #<issue-number>`.
 5. Automation labels the pull request by area and size and runs the checks.
+   Pull requests from forks are labelled by a maintainer, because GitHub gives
+   them a read-only token.
 6. A maintainer reviews. Changes are pushed to the same branch.
 7. Squash merge into `main`. The issue closes and the branch is deleted.
 
