@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, HashRouter, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import EmailDetail from './pages/EmailDetail'
@@ -6,12 +6,18 @@ import History from './pages/History'
 import NotBuilt from './pages/NotBuilt'
 import Notifications from './pages/Notifications'
 import Settings from './pages/Settings'
+import type { DataSource } from './state/source'
 import { StoreProvider } from './state/store'
 
-export default function App() {
+/**
+ * The dashboard. Without a source it shows generated demo data. Hash routing
+ * is for pages served from a fixed file, such as an extension page.
+ */
+export default function App({ source, router = 'browser' }: { source?: DataSource; router?: 'browser' | 'hash' }) {
+  const Router = router === 'hash' ? HashRouter : BrowserRouter
   return (
-    <StoreProvider>
-      <BrowserRouter>
+    <StoreProvider source={source}>
+      <Router>
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
@@ -23,7 +29,7 @@ export default function App() {
             <Route path="*" element={<NotBuilt screen="This page" />} />
           </Route>
         </Routes>
-      </BrowserRouter>
+      </Router>
     </StoreProvider>
   )
 }

@@ -192,7 +192,7 @@ function ThemeMenu() {
 
 export function Layout() {
   const { pathname } = useLocation()
-  const { view, unread, toasts, dismissToast } = useStore()
+  const { view, unread, toasts, dismissToast, demo } = useStore()
   const support = supportUrl()
 
   return (
@@ -259,7 +259,7 @@ export function Layout() {
           <Logo className="[&>span]:hidden sm:[&>span]:inline" />
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-lg font-bold tracking-[-0.02em] lg:text-2xl">{pageTitle(pathname)}</h1>
-        <DemoMenu />
+        {demo && <DemoMenu />}
         <BellMenu />
         <ThemeMenu />
       </header>
