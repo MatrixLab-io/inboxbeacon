@@ -1,0 +1,71 @@
+---
+import { bigWord } from '../lib/bigword'
+import { CHANGELOG_URL, GITHUB_URL, INSTALL_URL, ISSUES_URL, LICENSE_URL, SECURITY_URL } from '../lib/site'
+import { chrome, githubTile, logoMark, matrixLabMark } from '../lib/svg'
+
+const columns = [
+  {
+    title: 'Product',
+    links: [
+      [INSTALL_URL, 'Add to Chrome'],
+      ['/docs/', 'Docs'],
+      [CHANGELOG_URL, 'Changelog'],
+    ],
+  },
+  {
+    title: 'Help',
+    links: [
+      ['/support/', 'Support and FAQ'],
+      ['/docs/deploy-your-own-server/', 'Self-hosting'],
+      [ISSUES_URL, 'Report a bug'],
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      ['/privacy/', 'Privacy policy'],
+      [LICENSE_URL, 'MIT license'],
+      [SECURITY_URL, 'Security'],
+    ],
+  },
+]
+---
+
+<footer class="footer">
+  <div class="w stack" style="display: flex; gap: 40px 72px; padding-top: 64px">
+    <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start">
+      <a href="/" class="brand" aria-label="InboxBeacon home"><Fragment set:html={logoMark(30)} /><span class="wordmark" style="font-size: 18px">InboxBeacon</span></a>
+      <p style="margin: 0; max-width: 30ch; font-size: 15px; color: var(--muted)">Know what happens after you hit send. Free and open source under the MIT license.</p>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <a href={INSTALL_URL} class="btn btn-sm b-white"><Fragment set:html={chrome(18)} />Add to Chrome</a>
+        <a href={GITHUB_URL} class="iconbtn" aria-label="InboxBeacon on GitHub"><Fragment set:html={githubTile(22)} /></a>
+      </div>
+    </div>
+    <div class="fcols" style="display: flex; gap: 72px">
+      {
+        columns.map((c) => (
+          <div>
+            <h2>{c.title}</h2>
+            <ul>
+              {c.links.map(([href, label]) => (
+                <li>
+                  <a href={href} class="fl">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <div class="w" style="margin-top: 48px"><Fragment set:html={bigWord()} /></div>
+  <div
+    class="w"
+    style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding-top: 18px; padding-bottom: 28px; border-top: 1px solid var(--line); font-size: 13px; color: var(--subtle)"
+  >
+    <span style="display: inline-flex; align-items: center; gap: 8px; color: var(--muted)"><Fragment set:html={matrixLabMark(18)} />© 2026 MatrixLab</span>
+    <span>Not affiliated with Zoho Corporation or Google. Chrome is a trademark of Google LLC.</span>
+  </div>
+</footer>

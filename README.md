@@ -36,6 +36,7 @@ automated opens separately, and never labels an email "Read".
 | Browser extension | Chrome Manifest V3, TypeScript, React, Vite |
 | Dashboard         | React, TypeScript, Vite, Tailwind CSS       |
 | Tracking backend  | Cloudflare Workers and D1                   |
+| Website           | Astro, static HTML                          |
 
 Tracking history stays in your browser. The tracking server is designed to
 hold only hashed tokens and event timestamps. Zoho Mail is the first provider;

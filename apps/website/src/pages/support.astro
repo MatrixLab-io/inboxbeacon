@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro'
+import { NEW_ISSUE_URL, SECURITY_URL, SUPPORT_EMAIL } from '../lib/site'
+import { icon, type IconName } from '../lib/svg'
+
+const questions = [
+  [
+    'Why doesn’t InboxBeacon say an email was read?',
+    'Because it can’t know. It can only see that the tracking image in your email was requested. Mail apps, security scanners and privacy proxies can all request it, and people can read an email with images turned off. “Detected open” says what actually happened.',
+  ],
+  [
+    'Why did an open show up seconds after I sent the email?',
+    'That is almost always a mail security scanner or an image proxy fetching the email before the recipient sees it. InboxBeacon shows these as possible automated opens and doesn’t count them.',
+  ],
+  ['Someone replied, but I see no detected open. Why?', 'Their mail app probably blocks remote images. No detected open never means the email wasn’t read.'],
+  ['Does it work with Gmail or Outlook?', 'Not yet. Zoho Mail is supported today. Gmail and Outlook are coming soon and will be announced in the changelog when they work.'],
+  [
+    'Can I see which recipient opened the email?',
+    'Only when the email has one recipient. An email to several people carries one tracking image, so an open can’t be tied to a person, and InboxBeacon says so instead of guessing.',
+  ],
+  [
+    'How do I stop tracking or delete my data?',
+    'Open the email in the dashboard and choose Stop tracking or Delete record. Delete all tracking history in Settings removes everything, in your browser and on the server.',
+  ],
+]
+const cards: [IconName, string, string, string, string][] = [
+  ['bug', 'Report a bug', 'Open an issue on GitHub with the steps to reproduce it. Leave out email addresses and subjects.', 'Open an issue', NEW_ISSUE_URL],
+  ['mail', 'Email us', 'For questions that don’t belong in a public issue.', SUPPORT_EMAIL, `mailto:${SUPPORT_EMAIL}`],
+  ['shield', 'Report a security issue', 'Report it privately, not in a public issue. The security policy explains how.', 'Security policy', SECURITY_URL],
+]
+---
+
+<Base title="Support · InboxBeacon" description="Answers to common questions about InboxBeacon, and how to reach us when something isn’t working." current="support">
+  <div class="w" style="padding-top: 64px; padding-bottom: 40px">
+    <h1 class="h2" style="font-size: clamp(40px, 6vw, 52px)">Support</h1>
+    <p class="lede" style="margin: 14px 0 0; max-width: 46ch; color: var(--muted)">Answers to common questions, and how to reach us when something isn’t working.</p>
+  </div>
+  <div class="w" style="padding-bottom: 104px; display: flex; flex-direction: column; gap: 64px">
+    <ul class="faq">
+      {
+        questions.map(([q, a], i) => (
+          <li>
+            <details name="faq" open={i === 0}>
+              <summary>
+                <span style="flex: 1">{q}</span>
+                <span class="sign" aria-hidden="true">
+                  <span class="plus">
+                    <Fragment set:html={icon('plus', 15)} />
+                  </span>
+                  <span class="minus">
+                    <Fragment set:html={icon('minus', 15)} />
+                  </span>
+                </span>
+              </summary>
+              <p class="in">{a}</p>
+            </details>
+          </li>
+        ))
+      }
+    </ul>
+    <section aria-labelledby="help">
+      <h2 id="help" style="margin: 0 0 20px; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">Still stuck?</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 20px">
+        {
+          cards.map(([ic, title, text, link, href]) => (
+            <a href={href} class="card">
+              <span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line2); color: var(--accent)">
+                <Fragment set:html={icon(ic, 18)} />
+              </span>
+              <span style="margin-top: 6px; font-size: 18px; font-weight: 700">{title}</span>
+              <span style="color: var(--muted)">{text}</span>
+              <span class="mono" style="margin-top: auto; padding-top: 8px; font-size: 13.5px; color: var(--accent)">
+                {link}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>

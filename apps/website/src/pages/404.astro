@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro'
+import { icon } from '../lib/svg'
+---
+
+<Base title="Page not found · InboxBeacon" description="This page doesn’t exist.">
+  <section class="w center" style="gap: 20px; padding-top: 120px; padding-bottom: 160px">
+    <h1 class="h2">No detected page.</h1>
+    <p class="lede" style="margin: 0; max-width: 40ch; color: var(--muted)">Nothing lives at this address. It may have moved, or the link may be mistyped.</p>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
+      <a href="/" class="btn b-white">Go to the home page</a>
+      <a href="/docs/" class="btn b-line"><Fragment set:html={icon('book', 18)} />Read the docs</a>
+    </div>
+  </section>
+</Base>
