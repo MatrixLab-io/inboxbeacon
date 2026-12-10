@@ -11,6 +11,11 @@ export interface Store {
   findToken(tokenHash: string): Promise<TokenRecord | null>
   lastEventAt(tokenHash: string): Promise<number | null>
   addEvent(tokenHash: string, at: number, kind: EventKind, reason: AutomatedReason | null): Promise<void>
+  createInstallation(id: string, credentialHash: string, now: number): Promise<void>
+  /** Returns the installation id for a credential hash, or null. */
+  findInstallation(credentialHash: string): Promise<string | null>
+  /** Registers token hashes and returns how many were new. Existing hashes are left untouched. */
+  addTokens(installationId: string, tokenHashes: string[], createdAt: number, expiresAt: number): Promise<number>
 }
 
 export function d1Store(db: D1Database): Store {
@@ -28,6 +33,21 @@ export function d1Store(db: D1Database): Store {
     },
     async addEvent(tokenHash, at, kind, reason) {
       await db.prepare('INSERT INTO events (token_hash, at, kind, reason) VALUES (?, ?, ?, ?)').bind(tokenHash, at, kind, reason).run()
+    },
+    async createInstallation(id, credentialHash, now) {
+      await db.prepare('INSERT INTO installations (id, credential_hash, created_at) VALUES (?, ?, ?)').bind(id, credentialHash, now).run()
+    },
+    async findInstallation(credentialHash) {
+      const row = await db.prepare('SELECT id FROM installations WHERE credential_hash = ?').bind(credentialHash).first<{ id: string }>()
+      return row?.id ?? null
+    },
+    async addTokens(installationId, tokenHashes, createdAt, expiresAt) {
+      if (tokenHashes.length === 0) return 0
+      const insert = db.prepare(
+        'INSERT OR IGNORE INTO tokens (token_hash, installation_id, created_at, expires_at, revoked_at) VALUES (?, ?, ?, ?, NULL)',
+      )
+      const results = await db.batch(tokenHashes.map((hash) => insert.bind(hash, installationId, createdAt, expiresAt)))
+      return results.reduce((n, r) => n + (r.meta.changes ?? 0), 0)
     },
   }
 }
