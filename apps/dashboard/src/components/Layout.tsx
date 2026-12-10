@@ -234,7 +234,10 @@ export function Layout() {
             className="flex items-center gap-2.5 rounded-control bg-sunken px-3 py-2.5 font-medium text-muted hover:text-fg"
           >
             <span
-              className={cx('size-2 rounded-full', view.providerConnected ? 'ping bg-series-1 text-series-1' : 'bg-line')}
+              className={cx(
+                'size-2 rounded-full',
+                view.providerConnected ? 'ping bg-[#00D645] text-[#00D645] outline-3 outline-[rgba(0,214,69,0.25)]' : 'bg-line',
+              )}
               aria-hidden
             />
             {view.providerConnected ? 'Zoho Mail connected' : 'No provider connected'}
