@@ -145,18 +145,19 @@ function Body({ emails }: { emails: TrackedEmail[] }) {
     toast(`Exported ${list.length} ${list.length === 1 ? 'email' : 'emails'} as ${format.toUpperCase()}.`)
   }
 
-  const th = (key: SortKey, label: string, right = false) => {
+  // Only subject and recipient get a share of the width; the other columns fit their content.
+  const th = (key: SortKey, label: string, right = false, width?: string) => {
     const active = sort.key === key
     const Icon = active ? (sort.dir === 1 ? ArrowUp : ArrowDown) : ChevronsUpDown
     return (
       <th
         aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
-        className={cx('px-3 py-2.5 font-medium', right && 'text-right')}
+        className={cx('px-3 py-2.5 font-medium whitespace-nowrap', right && 'text-right', width)}
       >
         <button
           type="button"
           onClick={() => changeSort(key)}
-          className={cx('inline-flex items-center gap-1 hover:text-fg', active && 'text-fg')}
+          className={cx('inline-flex items-center gap-1 whitespace-nowrap hover:text-fg', active && 'text-fg')}
         >
           {label}
           <Icon size={13} className={active ? '' : 'opacity-50'} aria-hidden />
@@ -292,8 +293,8 @@ function Body({ emails }: { emails: TrackedEmail[] }) {
         ) : (
           <>
             {/* Table: tablet and up */}
-            <div className="hidden overflow-x-auto md:block">
-              <table className="w-full min-w-[920px] text-[13px]">
+            <div className="@container hidden overflow-x-auto md:block">
+              <table className="w-full text-[13px]">
                 <thead className="border-b border-line text-left text-muted">
                   <tr>
                     <th className="w-10 py-2.5 pl-4">
@@ -305,12 +306,13 @@ function Body({ emails }: { emails: TrackedEmail[] }) {
                         className="size-4 accent-[var(--ib-accent)]"
                       />
                     </th>
-                    {th('subject', 'Subject')}
-                    {th('recipient', 'Recipient')}
+                    {th('subject', 'Subject', false, 'w-[34%] min-w-[150px] @4xl:min-w-[220px]')}
+                    {th('recipient', 'Recipient', false, 'w-[16%] min-w-[110px] @4xl:min-w-[140px]')}
                     {th('sent', 'Date sent')}
                     {th('status', 'Tracking status')}
-                    {th('first', 'First detected open')}
-                    {th('last', 'Last detected open')}
+                    {/* Open times show only when the table is wide enough; the email's page always shows them. */}
+                    {th('first', 'First detected open', false, 'hidden @5xl:table-cell')}
+                    {th('last', 'Last detected open', false, 'hidden @6xl:table-cell')}
                     {th('opens', 'Detected opens', true)}
                   </tr>
                 </thead>
@@ -330,24 +332,30 @@ function Body({ emails }: { emails: TrackedEmail[] }) {
                           className="size-4 accent-[var(--ib-accent)]"
                         />
                       </td>
-                      <td className="max-w-[260px] px-3 py-2.5">
+                      <td className="max-w-0 px-3 py-2.5">
                         <Link
                           to={`/history/${e.id}`}
+                          title={e.subject}
                           onClick={(ev) => ev.stopPropagation()}
                           className="block truncate text-sm font-medium hover:underline"
                         >
                           {e.subject}
                         </Link>
                       </td>
-                      <td className="max-w-[160px] truncate px-3 py-2.5 text-muted" title={e.recipients.map((r) => r.email).join(', ')}>
-                        {recipientLabel(e)}
+                      <td className="max-w-0 px-3 py-2.5 text-muted">
+                        <span
+                          className="block truncate"
+                          title={e.recipients.map((r) => (r.name ? `${r.name} <${r.email}>` : r.email)).join(', ')}
+                        >
+                          {recipientLabel(e)}
+                        </span>
                       </td>
                       <td className="tnum px-3 py-2.5 whitespace-nowrap text-muted">{fmtDateTime(e.sentAt)}</td>
-                      <td className="px-3 py-2.5">
+                      <td className="px-3 py-2.5 whitespace-nowrap">
                         <StatusBadge status={statusOf(e)} />
                       </td>
-                      <td className="tnum px-3 py-2.5 whitespace-nowrap text-muted">{fmtDateTime(firstOpen(e))}</td>
-                      <td className="tnum px-3 py-2.5 whitespace-nowrap text-muted">{fmtDateTime(lastOpen(e))}</td>
+                      <td className="tnum hidden px-3 py-2.5 whitespace-nowrap text-muted @5xl:table-cell">{fmtDateTime(firstOpen(e))}</td>
+                      <td className="tnum hidden px-3 py-2.5 whitespace-nowrap text-muted @6xl:table-cell">{fmtDateTime(lastOpen(e))}</td>
                       <td className="tnum px-3 py-2.5 pr-4 text-right font-medium">{detectedOpens(e).length}</td>
                     </tr>
                   ))}
