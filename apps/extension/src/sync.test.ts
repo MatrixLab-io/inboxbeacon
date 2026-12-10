@@ -49,7 +49,7 @@ const setup = (emails: TrackedEmail[], extra: Record<string, unknown> = {}) =>
 describe('syncEvents', () => {
   it('does nothing before the first tracked email', async () => {
     const s = server([ev(1, 'h1')])
-    expect(await syncEvents(memoryArea(), s.clientFor)).toEqual({ fetched: 0, added: 0, notices: 0 })
+    expect(await syncEvents(memoryArea(), s.clientFor)).toEqual({ fetched: 0, added: 0, notices: 0, created: [] })
     expect(s.calls).toEqual([])
   })
 

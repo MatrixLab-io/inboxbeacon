@@ -4,7 +4,8 @@ A Chrome Manifest V3 extension.
 
 Status: early. It detects Zoho Mail, tracks emails you send from Zoho Mail's
 compose window, and fetches opens from the tracking server every minute and
-when the popup opens. Browser notifications are not built yet.
+when the popup opens. Detected opens raise a browser notification, following
+the notification preferences.
 
 The extension marks Zoho Mail as connected the first time it sees your
 mailbox open in a tab. It uses no Zoho API.
@@ -49,6 +50,7 @@ the first time when an email is tracked, not on install.
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `storage`                                                       | Keep history and preferences in this browser                                                                                                                                                               |
 | `alarms`                                                        | Fetch new opens from the tracking server once a minute                                                                                                                                                     |
+| `notifications`                                                 | Show a browser notification when an open is detected                                                                                                                                                       |
 | Host access to the tracking server                              | Register tokens and read events from the background                                                                                                                                                        |
 | Content script on Zoho Mail (`mail.zoho.*/zm/`)                 | Notice that a signed-in mailbox is open, show the tracking control and add the tracking image in the compose window. Reads the compose window only: sender, recipients and subject of the email being sent |
 | `declarativeNetRequestWithHostAccess`, host access to Zoho Mail | Stop this browser requesting your own tracking images inside Zoho Mail, so your own views are not counted as opens                                                                                         |

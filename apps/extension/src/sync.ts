@@ -10,6 +10,8 @@ export interface SyncResult {
   fetched: number
   added: number
   notices: number
+  /** The notification entries this run created. */
+  created: Notice[]
 }
 
 const eventId = (e: ServerEvent) => `srv-${e.id}`
@@ -21,7 +23,7 @@ const eventId = (e: ServerEvent) => `srv-${e.id}`
  */
 export async function syncEvents(area: Area, clientFor: (serverUrl: string) => Client): Promise<SyncResult> {
   const state = await loadState(area)
-  const result: SyncResult = { fetched: 0, added: 0, notices: 0 }
+  const result: SyncResult = { fetched: 0, added: 0, notices: 0, created: [] }
   if (!state.installation) return result
 
   const client = clientFor(state.serverUrl)
@@ -75,6 +77,7 @@ export async function syncEvents(area: Area, clientFor: (serverUrl: string) => C
 
   for (const email of changed.values()) email.events.sort((a, b) => a.at - b.at)
   result.notices = notices.length
+  result.created = notices
   await area.set({
     eventsCursor: cursor,
     emails: latest.emails.map((e) => changed.get(e.id) ?? e),

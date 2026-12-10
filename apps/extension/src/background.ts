@@ -2,6 +2,7 @@ import { createClient } from './api'
 import { EMAIL_SENT, PROVIDER_SEEN, SYNC_NOW } from './messages'
 import { SELF_OPEN_RULE_ID, selfOpenRule } from './self-opens'
 import { DEFAULT_STATE, defaultArea, loadState, savePreferences } from './storage'
+import { notificationsFor } from './notify'
 import { syncEvents } from './sync'
 import { isEmailSent, recordSentEmail } from './tracking'
 import { isZohoMailUrl } from './zoho'
@@ -39,9 +40,32 @@ const SYNC_ALARM = 'inboxbeacon-sync'
 
 /** Fetches new events, after any email still being recorded. Failures wait for the next run. */
 const sync = () => {
-  queue = queue.then(() => syncEvents(defaultArea(), createClient)).catch(() => {})
+  queue = queue
+    .then(async () => {
+      const area = defaultArea()
+      const { created } = await syncEvents(area, createClient)
+      if (created.length === 0) return
+      for (const n of notificationsFor(created, (await loadState(area)).emails)) {
+        await chrome.notifications.create(n.id, { type: 'basic', iconUrl: 'icons/icon-128.png', title: n.title, message: n.message })
+      }
+    })
+    .catch(() => {})
   return queue
 }
+
+// A click marks that notice read, closes it and opens the popup where Chrome allows.
+chrome.notifications.onClicked.addListener((id) => {
+  void chrome.notifications.clear(id)
+  queue = queue
+    .then(async () => {
+      const area = defaultArea()
+      const { notices } = await loadState(area)
+      if (notices.some((n) => n.id === id && !n.read))
+        await area.set({ notices: notices.map((n) => (n.id === id ? { ...n, read: true } : n)) })
+    })
+    .catch(() => {})
+  void chrome.action.openPopup?.().catch(() => {})
+})
 
 // Every minute; Chrome keeps the alarm across restarts once created.
 void chrome.alarms.get(SYNC_ALARM).then(async (alarm) => {
