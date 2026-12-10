@@ -12,7 +12,8 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["vite/client", "chrome", "node"]
+    "types": ["vite/client", "chrome", "node"],
+    "resolveJsonModule": true
   },
   "include": ["src", "vite.config.ts"]
 }
