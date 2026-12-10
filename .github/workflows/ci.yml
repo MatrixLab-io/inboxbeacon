@@ -35,6 +35,10 @@ jobs:
         if: steps.workspace.outputs.present == 'true'
         run: npm ci
 
+      - name: Format check
+        if: steps.workspace.outputs.present == 'true'
+        run: npm run format:check --if-present
+
       - name: Type check
         if: steps.workspace.outputs.present == 'true'
         run: npm run typecheck --if-present
