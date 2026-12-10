@@ -67,8 +67,11 @@ function Shell({ connected, children }: { connected: boolean; children?: ReactNo
         <Arcs size={120} />
         <Mark size={28} />
         <span className="flex-1 text-[15px] font-bold">InboxBeacon</span>
-        <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-[3px] text-xs font-medium">
-          <span className={cx('size-[7px] rounded-full', connected ? 'bg-beam' : 'bg-[#B8BCDB]')} aria-hidden />
+        <span className="relative inline-flex items-center gap-1.5 rounded-full border border-white/14 bg-[#262955] px-2.5 py-[3px] text-xs font-medium">
+          <span
+            className={cx('size-[7px] rounded-full', connected ? 'bg-[#00D645] shadow-[0_0_0_3px_rgba(0,214,69,0.25)]' : 'bg-[#9AA0AE]')}
+            aria-hidden
+          />
           {connected ? 'Zoho Mail' : 'No provider'}
         </span>
       </header>
