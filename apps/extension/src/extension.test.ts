@@ -183,7 +183,7 @@ describe('blocking the sender\u2019s own opens', () => {
   })
 
   it('has the host access the rule needs: the tracking server and every Zoho Mail host', () => {
-    expect(manifest.permissions).toEqual(['storage', 'alarms', 'declarativeNetRequestWithHostAccess'])
+    expect(manifest.permissions).toEqual(['storage', 'alarms', 'notifications', 'declarativeNetRequestWithHostAccess'])
     expect(manifest.host_permissions).toEqual([`${DEFAULT_SERVER_URL}/*`, ...ZOHO_MAIL_HOSTS.map((host) => `https://${host}/*`)])
   })
 })
