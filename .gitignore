@@ -6,5 +6,7 @@ dist
 *.log
 .idea
 .vscode
+.impeccable
+.claude
 .wrangler
 .dev.vars
