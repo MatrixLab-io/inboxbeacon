@@ -1,6 +1,7 @@
 import { MAX_EVENTS_PER_PAGE, parsePage, readEvents } from './events'
 import { authenticate, createInstallation, parseSelection, registerTokens } from './registration'
 import type { Store } from './store'
+import { sha256Hex } from './token'
 import { recordOpen } from './tracking'
 
 /** A 1x1 transparent GIF. */
@@ -46,10 +47,30 @@ async function readJson(request: Request): Promise<unknown> {
   }
 }
 
+/** install: creating installations, per client address. api: authenticated calls, per installation. */
+export type RateBucket = 'install' | 'api'
+
 export interface Context {
   now: number
   /** Runs work after the response has been sent. */
   defer: (work: Promise<unknown>) => void
+  /**
+   * Counts one request against a rate limit and says whether it may proceed.
+   * Left out when no limiter is configured, which allows everything.
+   */
+  allow?: (bucket: RateBucket, key: string) => Promise<boolean>
+  /** The caller's network address. Used only as a rate limit key, hashed, and never stored. */
+  clientAddress?: string | null
+}
+
+const tooMany = () => fail(429, 'Too many requests. Try again in a minute.', { 'retry-after': '60' })
+
+/** Resolves the credential to an installation id, or returns the response to send instead. */
+async function signedIn(request: Request, store: Store, ctx: Context): Promise<string | Response> {
+  const installationId = await authenticate(store, request.headers.get('authorization'))
+  if (!installationId) return fail(401, 'Missing or invalid credential.', { 'www-authenticate': 'Bearer' })
+  if (ctx.allow && !(await ctx.allow('api', installationId))) return tooMany()
+  return installationId
 }
 
 export async function handle(request: Request, store: Store, ctx: Context): Promise<Response> {
@@ -78,13 +99,15 @@ export async function handle(request: Request, store: Store, ctx: Context): Prom
 
   if (pathname === '/v1/installations') {
     if (method !== 'POST') return fail(405, 'Use POST.', { allow: 'POST' })
+    // No credential exists yet, so this is limited by a hash of the caller's address.
+    if (ctx.allow && !(await ctx.allow('install', await sha256Hex(ctx.clientAddress ?? 'unknown')))) return tooMany()
     return json(201, await createInstallation(store, ctx.now))
   }
 
   if (pathname === '/v1/tokens') {
     if (method !== 'POST') return fail(405, 'Use POST.', { allow: 'POST' })
-    const installationId = await authenticate(store, request.headers.get('authorization'))
-    if (!installationId) return fail(401, 'Missing or invalid credential.', { 'www-authenticate': 'Bearer' })
+    const installationId = await signedIn(request, store, ctx)
+    if (installationId instanceof Response) return installationId
     const body = await readJson(request)
     if (body === undefined) return fail(400, 'Body must be JSON of at most 16 KB.')
     const result = await registerTokens(store, installationId, body, ctx.now)
@@ -93,8 +116,8 @@ export async function handle(request: Request, store: Store, ctx: Context): Prom
 
   if (pathname === '/v1/tokens/revoke' || pathname === '/v1/tokens/delete') {
     if (method !== 'POST') return fail(405, 'Use POST.', { allow: 'POST' })
-    const installationId = await authenticate(store, request.headers.get('authorization'))
-    if (!installationId) return fail(401, 'Missing or invalid credential.', { 'www-authenticate': 'Bearer' })
+    const installationId = await signedIn(request, store, ctx)
+    if (installationId instanceof Response) return installationId
     const body = await readJson(request)
     if (body === undefined) return fail(400, 'Body must be JSON of at most 16 KB.')
     const selection = parseSelection(body)
@@ -106,8 +129,8 @@ export async function handle(request: Request, store: Store, ctx: Context): Prom
 
   if (pathname === '/v1/events') {
     if (method !== 'GET') return fail(405, 'Use GET.', { allow: 'GET' })
-    const installationId = await authenticate(store, request.headers.get('authorization'))
-    if (!installationId) return fail(401, 'Missing or invalid credential.', { 'www-authenticate': 'Bearer' })
+    const installationId = await signedIn(request, store, ctx)
+    if (installationId instanceof Response) return installationId
     const page = parsePage(new URL(request.url).searchParams)
     if (!page) return fail(400, `after must be a whole number of 0 or more, and limit a whole number from 1 to ${MAX_EVENTS_PER_PAGE}.`)
     return json(200, await readEvents(store, installationId, page))
