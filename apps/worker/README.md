@@ -3,8 +3,9 @@
 A Cloudflare Worker that serves the tracking image and records open events
 in a D1 database.
 
-Status: all planned endpoints and rate limiting are in place. Nothing is
-deployed, and it has only been run locally.
+Status: all planned endpoints and rate limiting are in place. A hosted copy
+runs at `https://inboxbeacon-worker.imtiazepu-official.workers.dev`. No
+extension uses it yet.
 
 One worker serves every user. Each user is an installation with its own
 credential, and can only read, revoke or delete its own tokens and events.
@@ -139,6 +140,26 @@ npx wrangler dev --local
 
 ## Deploying
 
-Deploying creates resources in your Cloudflare account. It is not automated
-in this repository. Create a D1 database, put its id in `wrangler.jsonc`,
-apply the migrations with `--remote`, then run `wrangler deploy`.
+### The hosted worker
+
+Cloudflare Workers Builds is connected to this repository. When `main`
+changes, it runs:
+
+```bash
+npm run deploy -w @inboxbeacon/worker
+```
+
+which applies any new database migrations and then deploys. Preview builds
+for other branches are off, because a preview would run unreviewed code
+against the live database.
+
+### Your own copy
+
+Deploying creates resources in your Cloudflare account.
+
+1. `npx wrangler d1 create inboxbeacon`, then put the printed id in
+   `database_id` in `wrangler.jsonc`.
+2. If the `namespace_id` values under `ratelimits` are already used in your
+   account, change them to any unused positive integers.
+3. From `apps/worker`, run `npm run deploy`.
+4. Point the extension at your worker's URL.

@@ -1,6 +1,6 @@
 {
-  // Nothing here is deployed automatically. See README.md before running
-  // any command that creates or changes Cloudflare resources.
+  // This is the hosted worker's config. Cloudflare Workers Builds deploys it
+  // when main changes. See README.md, including the notes for self-hosting.
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "inboxbeacon-worker",
   "main": "src/index.ts",
@@ -18,8 +18,9 @@
     {
       "binding": "DB",
       "database_name": "inboxbeacon",
-      // Replace with the id printed by `wrangler d1 create inboxbeacon`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // The hosted worker's database. An identifier, not a secret.
+      // Self-hosting: replace with the id printed by `wrangler d1 create inboxbeacon`.
+      "database_id": "5bb7f92e-27f0-439e-a883-ee77e6eb2053",
       "migrations_dir": "migrations",
     },
   ],
