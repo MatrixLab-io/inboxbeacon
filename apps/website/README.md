@@ -4,7 +4,7 @@ The site for [inboxbeacon.app](https://inboxbeacon.app): home page, docs, privac
 [Astro](https://astro.build) as static HTML. It loads nothing from other hosts: fonts are self-hosted, and there are no
 analytics or cookies.
 
-Status: built, not deployed.
+Served at https://inboxbeacon.app by a Cloudflare Worker with static assets (`wrangler.jsonc`).
 
 ## Develop
 
@@ -31,5 +31,17 @@ npm run dev -w @inboxbeacon/website
 | `PUBLIC_CHROME_STORE_URL`    | The Chrome Web Store listing. "Add to Chrome" opens it once set; until then it opens the install guide. Only store links are accepted.       |
 | `PUBLIC_BUY_ME_A_COFFEE_URL` | The maintainer's Buy Me a Coffee page (`https://buymeacoffee.com/<name>`). Unset hides the coffee card on the home page and its footer link. |
 
-`public/_headers` sets security headers, including a Content-Security-Policy, when the site is served by Cloudflare
-Pages.
+`public/_headers` sets security headers, including a Content-Security-Policy, when the site is served by Cloudflare.
+
+## Deploy
+
+Cloudflare Workers Builds deploys the site when `main` changes under `apps/website` or `package-lock.json`. It runs, from
+the repository root:
+
+```sh
+npm run build -w @inboxbeacon/website
+npm run deploy -w @inboxbeacon/website
+```
+
+`wrangler.jsonc` names the Worker (`inboxbeacon-website`) and the domains it serves. Build settings such as
+`PUBLIC_CHROME_STORE_URL` are set as build variables on the Workers Builds trigger.

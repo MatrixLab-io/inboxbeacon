@@ -1,0 +1,23 @@
+{
+  // The website's hosting: a Cloudflare Worker that serves the built site from dist/.
+  // Cloudflare Workers Builds runs `npm run build` and `npm run deploy` in this
+  // workspace when main changes. See README.md.
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "inboxbeacon-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths get the built 404 page with a 404 status.
+    "not_found_handling": "404-page",
+    // Astro builds every page as <path>/index.html and links with a trailing slash.
+    "html_handling": "auto-trailing-slash",
+  },
+  // Deploys attach these domains. www is redirected to the apex by a zone redirect rule.
+  "routes": [
+    { "pattern": "inboxbeacon.app", "custom_domain": true },
+    { "pattern": "www.inboxbeacon.app", "custom_domain": true },
+  ],
+  // Served only on the domains above, not on a workers.dev address.
+  "workers_dev": false,
+  "preview_urls": false,
+}
