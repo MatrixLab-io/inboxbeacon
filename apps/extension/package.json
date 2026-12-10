@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@inboxbeacon/dashboard": "*",
     "@inboxbeacon/ui": "*"
   },
   "devDependencies": {

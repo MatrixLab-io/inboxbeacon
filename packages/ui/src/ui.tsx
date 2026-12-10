@@ -142,20 +142,23 @@ export function Select<T extends string>({
   options,
   label,
   className,
+  disabled,
 }: {
   value: T
   onChange: (v: T) => void
   options: { value: T; label: string }[]
   label: string
   className?: string
+  disabled?: boolean
 }) {
   return (
     <span className={cx('relative inline-block', className)}>
       <select
         aria-label={label}
         value={value}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.value as T)}
-        className="h-9 w-full appearance-none rounded-control border border-line bg-surface pr-8 pl-3 text-sm text-fg hover:bg-sunken"
+        className="h-9 w-full appearance-none rounded-control border border-line bg-surface pr-8 pl-3 text-sm text-fg hover:bg-sunken disabled:opacity-50 disabled:hover:bg-surface"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

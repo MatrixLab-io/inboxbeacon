@@ -11,6 +11,8 @@ interface View {
 
 interface Store {
   view: View
+  /** False for a setting the data source cannot apply yet. */
+  available: (setting: keyof Settings) => boolean
   /** True with generated sample data: the demo controls are shown. */
   demo: boolean
   account: Person | null
@@ -141,9 +143,13 @@ export function StoreProvider({ children, source: given }: { children: ReactNode
       providerConnected: settings.providerConnected && scenario !== 'no-provider',
     }
     const visibleNotices = hidden ? [] : notices
+    // Local history has already changed; say so when the tracking server did not follow.
+    const serverFailed = () => toast('The tracking server could not be reached. Tokens on it were not changed.')
+
     return {
       view,
       demo: source.kind === 'demo',
+      available: (setting) => !source.unavailable?.includes(setting),
       account,
       notices: visibleNotices,
       unread: visibleNotices.filter((n) => !n.read).length,
@@ -170,20 +176,20 @@ export function StoreProvider({ children, source: given }: { children: ReactNode
       },
       deleteEmails: (ids) => {
         const drop = new Set(ids)
-        void source.remove(emails.filter((e) => drop.has(e.id))).catch(() => {})
+        void source.remove(emails.filter((e) => drop.has(e.id))).catch(serverFailed)
         setEmails((list) => list.filter((e) => !drop.has(e.id)))
         setNotices((list) => list.filter((n) => !drop.has(n.emailId)))
       },
       revokeEmail: (id) => {
-        void source.revoke(emails.filter((e) => e.id === id)).catch(() => {})
+        void source.revoke(emails.filter((e) => e.id === id)).catch(serverFailed)
         setEmails((list) => list.map((e) => (e.id === id ? { ...e, revoked: true } : e)))
       },
       revokeAll: () => {
-        void source.revoke(emails.filter((e) => !e.revoked)).catch(() => {})
+        void source.revoke(emails.filter((e) => !e.revoked)).catch(serverFailed)
         setEmails((list) => list.map((e) => ({ ...e, revoked: true })))
       },
       clearHistory: () => {
-        void source.remove(emails).catch(() => {})
+        void source.remove(emails).catch(serverFailed)
         setEmails(() => [])
         setNotices(() => [])
       },

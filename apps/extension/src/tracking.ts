@@ -3,7 +3,7 @@ import { sha256Hex, type Client, type ExpiryDays, type Installation } from './ap
 import type { EmailSentMessage } from './messages'
 import { loadState, type Area } from './storage'
 
-const EXPIRY_DAYS: ExpiryDays = 90
+export const EXPIRY_DAYS: ExpiryDays = 90
 const SERVER_UNREACHABLE = 'The tracking server could not be reached when this email was sent.'
 
 /** Type guard for a message crossing from the content script, which is not trusted to be well formed. */

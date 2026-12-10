@@ -5,6 +5,7 @@ import { NoProvider } from '../components/states'
 import { Button, Callout, cx, EmptyState, ErrorState, Panel, SettingRow, Skeleton, Switch, Tabs } from '@inboxbeacon/ui'
 import { fmtRel, noticeTitle, requestNotificationPermission } from '@inboxbeacon/ui'
 import { useStore } from '../state/store'
+import { Gated } from '../components/NotAvailable'
 import type { Notice } from '@inboxbeacon/ui'
 
 type Tab = 'activity' | 'prefs'
@@ -154,7 +155,7 @@ function NoticeRow({ notice: n }: { notice: Notice }) {
 }
 
 function Preferences() {
-  const { settings, updateSettings, toast } = useStore()
+  const { settings, available, updateSettings, toast } = useStore()
   const [unsupported, setUnsupported] = useState(() => typeof Notification === 'undefined')
   const permission = settings.browserPermission
 
@@ -185,9 +186,11 @@ function Preferences() {
           <SettingRow title="Browser notifications are on" description="Notifications appear on this device while your browser is running.">
             <div className="flex flex-wrap gap-2">
               <Button onClick={sendTest}>Send a test notification</Button>
-              <Button variant="ghost" onClick={() => updateSettings({ browserPermission: 'default' })}>
-                Turn off
-              </Button>
+              {available('browserPermission') && (
+                <Button variant="ghost" onClick={() => updateSettings({ browserPermission: 'default' })}>
+                  Turn off
+                </Button>
+              )}
             </div>
           </SettingRow>
         ) : permission === 'denied' ? (
@@ -229,14 +232,28 @@ function Preferences() {
             title="Possible automated opens"
             description="Requests that look like privacy proxies, security scanners or pre-fetching."
           >
-            <Switch
-              label="Possible automated opens"
-              checked={settings.notifyAutomated}
-              onChange={(v) => updateSettings({ notifyAutomated: v })}
-            />
+            <Gated on={available('notifyAutomated')}>
+              {(disabled) => (
+                <Switch
+                  disabled={disabled}
+                  label="Possible automated opens"
+                  checked={settings.notifyAutomated}
+                  onChange={(v) => updateSettings({ notifyAutomated: v })}
+                />
+              )}
+            </Gated>
           </SettingRow>
           <SettingRow title="Quiet hours" description="Hold notifications between 10:00 PM and 7:00 AM.">
-            <Switch label="Quiet hours" checked={settings.quietHours} onChange={(v) => updateSettings({ quietHours: v })} />
+            <Gated on={available('quietHours')}>
+              {(disabled) => (
+                <Switch
+                  disabled={disabled}
+                  label="Quiet hours"
+                  checked={settings.quietHours}
+                  onChange={(v) => updateSettings({ quietHours: v })}
+                />
+              )}
+            </Gated>
           </SettingRow>
         </div>
       </Panel>

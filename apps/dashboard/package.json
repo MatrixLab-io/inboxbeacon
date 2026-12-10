@@ -34,5 +34,10 @@
     "typescript-eslint": "^8.75.0",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
+  },
+  "exports": {
+    "./app": "./src/App.tsx",
+    "./styles.css": "./src/index.css",
+    "./source": "./src/state/source.ts"
   }
 }
