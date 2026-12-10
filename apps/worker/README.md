@@ -149,7 +149,9 @@ changes, it runs:
 npm run deploy -w @inboxbeacon/worker
 ```
 
-which applies any new database migrations and then deploys. Preview builds
+which applies any new database migrations and then deploys. A build starts
+only when files under `apps/worker` or `package-lock.json` change, so
+dashboard and documentation changes elsewhere do not redeploy the worker. Preview builds
 for other branches are off, because a preview would run unreviewed code
 against the live database.
 
