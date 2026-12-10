@@ -18,7 +18,7 @@ visual reference. Only the dashboard foundation exists in code so far.
 apps/
   dashboard/     React + TypeScript + Vite + Tailwind CSS   (exists)
   extension/     Chrome Manifest V3 extension               (planned)
-  worker/        Cloudflare Worker + D1 migrations          (image endpoint, registration, events)
+  worker/        Cloudflare Worker + D1 migrations          (all endpoints except rate limiting)
 packages/        Shared code, added when a second app needs it (planned)
   types/           Shared TypeScript types
   tracking-core/   Tokens, event classification, dedupe

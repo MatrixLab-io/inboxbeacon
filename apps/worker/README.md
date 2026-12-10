@@ -3,9 +3,9 @@
 A Cloudflare Worker that serves the tracking image and records open events
 in a D1 database.
 
-Status: serves the tracking image, registers installations and tokens, and
-returns recorded events. Revoking and rate limiting are not built yet, and
-nothing is deployed.
+Status: serves the tracking image, registers installations and tokens,
+returns recorded events, and revokes and deletes tokens. Rate limiting is not
+built yet, and nothing is deployed.
 
 ## What it stores
 
@@ -69,6 +69,27 @@ installation's events.
 
 Store `next` and pass it as `after` to fetch only new events. The client
 matches `tokenHash` to an email using its own local records.
+
+### `POST /v1/tokens/revoke` and `POST /v1/tokens/delete`
+
+Both require `Authorization: Bearer <credential>` and take one of:
+
+```json
+{ "tokenHashes": ["<sha-256 hex>"] }
+```
+
+```json
+{ "all": true }
+```
+
+Revoke marks tokens as revoked: later image requests are ignored and events
+already recorded are kept. Returns `{ "revoked" }`, the number newly revoked.
+
+Delete removes the tokens and every event recorded for them. It cannot be
+undone. Returns `{ "deleted" }`, the number of tokens removed.
+
+Only the calling installation's tokens are affected. Hashes that belong to
+another installation are ignored. At most 100 hashes per request.
 
 ## Detected or possibly automated
 
