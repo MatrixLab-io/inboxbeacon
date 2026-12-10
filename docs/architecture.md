@@ -18,7 +18,7 @@ visual reference. Only the dashboard foundation exists in code so far.
 apps/
   dashboard/     React + TypeScript + Vite + Tailwind CSS   (exists)
   extension/     Chrome Manifest V3 extension               (planned)
-  worker/        Cloudflare Worker + D1 migrations          (planned)
+  worker/        Cloudflare Worker + D1 migrations          (open pixel endpoint only)
 packages/        Shared code, added when a second app needs it (planned)
   types/           Shared TypeScript types
   tracking-core/   Tokens, event classification, dedupe
@@ -70,6 +70,13 @@ Extension storage (chrome.storage.local) holds subject, recipients, token map
 ```
 
 The dashboard reads history from extension storage, not from the server.
+
+## Tracking worker
+
+`apps/worker` holds the open pixel endpoint and the D1 schema. The tracking
+logic is written against a small `Store` interface, so it is unit tested in
+memory and backed by D1 in production. See `apps/worker/README.md` for what
+is stored, how requests are classified and the known limits.
 
 ## Tooling
 

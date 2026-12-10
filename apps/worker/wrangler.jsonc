@@ -1,0 +1,18 @@
+{
+  // Nothing here is deployed automatically. See README.md before running
+  // any command that creates or changes Cloudflare resources.
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "inboxbeacon-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "inboxbeacon",
+      // Replace with the id printed by `wrangler d1 create inboxbeacon`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+}
