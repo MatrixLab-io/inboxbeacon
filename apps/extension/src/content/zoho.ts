@@ -4,6 +4,7 @@
 import { newToken, pixelUrl } from '../api'
 import { EMAIL_SENT, PROVIDER_SEEN, type EmailSentMessage } from '../messages'
 import { DEFAULT_STATE, type ExtensionState } from '../storage'
+import { createControl, placeControl } from './control'
 import { editorBody, findEditor, insertPixel, readCompose, removePixels, SELECTORS } from './compose'
 
 const MAILBOX = '#zm_mainTab'
@@ -33,39 +34,25 @@ async function attach(root: HTMLElement) {
   let pending: Pending | null = null
 
   // --- The visible control: tracking is never added silently.
-  const control = document.createElement('button')
-  control.type = 'button'
-  control.style.cssText =
-    'display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:3px 10px;border:1px solid rgba(128,128,128,.45);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;line-height:18px;cursor:pointer;white-space:nowrap'
-  const dot = document.createElement('span')
-  dot.style.cssText = 'width:7px;height:7px;border-radius:50%'
-  const label = document.createElement('span')
-  control.append(dot, label)
-  const render = () => {
-    const editor = findEditor(root)
-    const available = 'body' in editor
-    // Shown in bug reports: why the editor was judged unusable.
-    control.dataset.editor = 'body' in editor ? 'ok' : editor.problem
-    const on = tracking && available
-    dot.style.background = on ? '#4F46E5' : 'rgba(128,128,128,.6)'
-    label.textContent = !available ? 'Tracking unavailable' : on ? 'Tracking on' : 'Tracking off'
-    control.setAttribute('aria-pressed', String(on))
-    control.disabled = !available
-    control.title = !available
-      ? 'InboxBeacon can only track messages written in rich text mode.'
-      : on
-        ? 'InboxBeacon adds a small tracking image when you press Send. Click to turn tracking off for this email.'
-        : 'InboxBeacon will not track this email. Click to turn tracking on.'
-  }
-  control.addEventListener('click', () => {
+  const control = createControl(document, () => {
     tracking = !tracking
     render()
   })
+  const render = () => {
+    const editor = findEditor(root)
+    // Shown in bug reports: why the editor was judged unusable.
+    control.element.dataset.editor = 'body' in editor ? 'ok' : editor.problem
+    control.update(!('body' in editor) ? 'unavailable' : tracking ? 'on' : 'off')
+  }
+  if (!placeControl(root, control.element, SELECTORS)) return
   render()
-  root.querySelector(SELECTORS.send)?.parentElement?.append(control)
   // The editor loads after the toolbar and can switch between rich and plain
   // text, so keep the control in step for as long as the window is open.
-  const refresh = window.setInterval(() => (root.isConnected ? render() : clearInterval(refresh)), 1000)
+  const refresh = window.setInterval(() => {
+    if (root.isConnected) return render()
+    clearInterval(refresh)
+    control.remove()
+  }, 1000)
 
   const cancel = () => {
     if (!pending) return

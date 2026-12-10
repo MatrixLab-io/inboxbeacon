@@ -11,7 +11,9 @@ mailbox open in a tab. It uses no Zoho API.
 
 ## How sending is tracked
 
-A "Tracking on" control appears next to Send in Zoho Mail's compose window.
+The InboxBeacon icon appears in Zoho Mail's compose toolbar, before the
+three-dot menu. Its dot is green when tracking is on, grey when off, and a
+crossed circle when the message cannot be tracked; hovering shows which.
 It follows the "Track new emails" preference and can be turned off for a
 single email.
 
@@ -24,7 +26,7 @@ recipients are not sent anywhere.
 Known limits:
 
 - Zoho Mail does not document its page structure. If Zoho changes it, the
-  control disappears and emails are sent untracked rather than broken.
+  icon disappears and emails are sent untracked rather than broken.
 - One image per message: with several recipients an open cannot be attributed.
 - "Send Later" is not tracked.
 - Plain text messages cannot carry an image and are saved as "Tracking
