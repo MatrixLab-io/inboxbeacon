@@ -3,9 +3,9 @@
 A Cloudflare Worker that serves the tracking image and records open events
 in a D1 database.
 
-Status: serves the tracking image and registers installations and tokens.
-Reading events, revoking and rate limiting are not built yet, and nothing is
-deployed.
+Status: serves the tracking image, registers installations and tokens, and
+returns recorded events. Revoking and rate limiting are not built yet, and
+nothing is deployed.
 
 ## What it stores
 
@@ -47,6 +47,28 @@ sends only its SHA-256 hash, so the server does not see a token until its
 image is requested. `expiresInDays` is 30, 90 or 180. At most 100 hashes and
 16 KB per request. Hashes that already exist are left untouched. Returns
 `{ "registered", "expiresAt" }`.
+
+### `GET /v1/events`
+
+Requires `Authorization: Bearer <credential>`. Returns events recorded for
+that installation's tokens, oldest first. An installation never sees another
+installation's events.
+
+| Query   | Meaning                                         |
+| ------- | ----------------------------------------------- |
+| `after` | Return events with an id above this. Default 0. |
+| `limit` | Events per page, 1 to 500. Default 100.         |
+
+```json
+{
+  "events": [{ "id": 12, "tokenHash": "<sha-256 hex>", "at": 1800000000000, "kind": "detected", "reason": null }],
+  "next": 12,
+  "more": false
+}
+```
+
+Store `next` and pass it as `after` to fetch only new events. The client
+matches `tokenHash` to an email using its own local records.
 
 ## Detected or possibly automated
 

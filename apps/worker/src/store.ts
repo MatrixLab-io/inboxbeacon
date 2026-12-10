@@ -6,6 +6,15 @@ export interface TokenRecord {
   revokedAt: number | null
 }
 
+export interface EventRecord {
+  /** Increases with every recorded event, so it doubles as a paging cursor. */
+  id: number
+  tokenHash: string
+  at: number
+  kind: EventKind
+  reason: AutomatedReason | null
+}
+
 /** Storage the tracking logic needs. D1 in production, in memory in tests. */
 export interface Store {
   findToken(tokenHash: string): Promise<TokenRecord | null>
@@ -16,6 +25,8 @@ export interface Store {
   findInstallation(credentialHash: string): Promise<string | null>
   /** Registers token hashes and returns how many were new. Existing hashes are left untouched. */
   addTokens(installationId: string, tokenHashes: string[], createdAt: number, expiresAt: number): Promise<number>
+  /** Events for one installation's tokens with an id above `afterId`, oldest first. */
+  listEvents(installationId: string, afterId: number, limit: number): Promise<EventRecord[]>
 }
 
 export function d1Store(db: D1Database): Store {
@@ -48,6 +59,19 @@ export function d1Store(db: D1Database): Store {
       )
       const results = await db.batch(tokenHashes.map((hash) => insert.bind(hash, installationId, createdAt, expiresAt)))
       return results.reduce((n, r) => n + (r.meta.changes ?? 0), 0)
+    },
+    async listEvents(installationId, afterId, limit) {
+      const { results } = await db
+        .prepare(
+          `SELECT e.id, e.token_hash, e.at, e.kind, e.reason
+             FROM events e JOIN tokens t ON t.token_hash = e.token_hash
+            WHERE t.installation_id = ? AND e.id > ?
+            ORDER BY e.id
+            LIMIT ?`,
+        )
+        .bind(installationId, afterId, limit)
+        .all<{ id: number; token_hash: string; at: number; kind: EventKind; reason: AutomatedReason | null }>()
+      return results.map((r) => ({ id: r.id, tokenHash: r.token_hash, at: r.at, kind: r.kind, reason: r.reason }))
     },
   }
 }

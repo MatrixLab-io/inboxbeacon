@@ -1,3 +1,4 @@
+import { MAX_EVENTS_PER_PAGE, parsePage, readEvents } from './events'
 import { authenticate, createInstallation, registerTokens } from './registration'
 import type { Store } from './store'
 import { recordOpen } from './tracking'
@@ -88,6 +89,15 @@ export async function handle(request: Request, store: Store, ctx: Context): Prom
     if (body === undefined) return fail(400, 'Body must be JSON of at most 16 KB.')
     const result = await registerTokens(store, installationId, body, ctx.now)
     return result.ok ? json(200, { registered: result.registered, expiresAt: result.expiresAt }) : fail(400, result.error)
+  }
+
+  if (pathname === '/v1/events') {
+    if (method !== 'GET') return fail(405, 'Use GET.', { allow: 'GET' })
+    const installationId = await authenticate(store, request.headers.get('authorization'))
+    if (!installationId) return fail(401, 'Missing or invalid credential.', { 'www-authenticate': 'Bearer' })
+    const page = parsePage(new URL(request.url).searchParams)
+    if (!page) return fail(400, `after must be a whole number of 0 or more, and limit a whole number from 1 to ${MAX_EVENTS_PER_PAGE}.`)
+    return json(200, await readEvents(store, installationId, page))
   }
 
   return fail(404, 'Not found')

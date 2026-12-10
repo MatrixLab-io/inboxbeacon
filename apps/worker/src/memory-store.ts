@@ -29,6 +29,11 @@ export function memoryStore() {
       }
       return added
     },
+    listEvents: async (installationId, afterId, limit) =>
+      events
+        .map((e, i) => ({ id: i + 1, ...e }))
+        .filter((e) => e.id > afterId && tokens.get(e.tokenHash)?.installationId === installationId)
+        .slice(0, limit),
   }
   return { store, installations, tokens, events }
 }
