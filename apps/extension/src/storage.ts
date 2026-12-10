@@ -1,5 +1,6 @@
 import type { Notice, TrackedEmail } from '@inboxbeacon/ui'
 import { DEFAULT_SERVER_URL, type Installation } from './api'
+import type { NotificationCheck } from './notification-check'
 
 /** Preferences the extension owns. Everything here stays in this browser. */
 export interface Preferences {
@@ -20,6 +21,8 @@ export interface ExtensionState {
   installation: Installation | null
   /** The last tracking server event already fetched. */
   eventsCursor: number
+  /** Progress of the popup's check that notifications reach the user. */
+  notificationCheck: NotificationCheck
 }
 
 export const DEFAULT_STATE: ExtensionState = {
@@ -29,6 +32,7 @@ export const DEFAULT_STATE: ExtensionState = {
   serverUrl: DEFAULT_SERVER_URL,
   installation: null,
   eventsCursor: 0,
+  notificationCheck: 'ask',
 }
 
 /** The part of chrome.storage.local this module uses, so tests can supply their own. */

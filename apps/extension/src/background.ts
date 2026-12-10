@@ -3,6 +3,7 @@ import { EMAIL_SENT, PROVIDER_SEEN, SYNC_NOW } from './messages'
 import { SELF_OPEN_RULE_ID, selfOpenRule } from './self-opens'
 import { DEFAULT_STATE, defaultArea, loadState, savePreferences } from './storage'
 import { notificationsFor } from './notify'
+import { TEST_NOTIFICATION_ID } from './notification-check'
 import { syncEvents } from './sync'
 import { isEmailSent, recordSentEmail } from './tracking'
 import { isZohoMailUrl } from './zoho'
@@ -56,6 +57,7 @@ const sync = () => {
 // A click marks that notice read, closes it and opens the popup where Chrome allows.
 chrome.notifications.onClicked.addListener((id) => {
   void chrome.notifications.clear(id)
+  if (id === TEST_NOTIFICATION_ID) return
   queue = queue
     .then(async () => {
       const area = defaultArea()
