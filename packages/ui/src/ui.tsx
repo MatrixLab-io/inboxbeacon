@@ -292,12 +292,21 @@ export function Dialog({
   title,
   children,
   footer,
+  badge,
+  wide,
+  plainFooter,
 }: {
   open: boolean
   onClose: () => void
   title: string
   children: ReactNode
   footer: ReactNode
+  /** Shown under the title, e.g. a status pill. */
+  badge?: ReactNode
+  /** 480px instead of 448px. */
+  wide?: boolean
+  /** Footer without its top rule, for dialogs whose body already ends in a divider or note. */
+  plainFooter?: boolean
 }) {
   const id = useId()
   const panel = useRef<HTMLDivElement>(null)
@@ -326,18 +335,24 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={id}
         tabIndex={-1}
-        className="pop-in relative w-full max-w-md rounded-panel border border-line bg-surface shadow-[0_18px_48px_rgb(21_23_58/0.3)] outline-none"
+        className={cx(
+          'pop-in relative w-full rounded-panel border border-line bg-surface shadow-[0_18px_48px_rgb(21_23_58/0.3)] outline-none',
+          wide ? 'max-w-[480px]' : 'max-w-md',
+        )}
       >
         <div className="flex items-start justify-between gap-4 px-5 pt-4">
-          <h2 id={id} className="text-base font-semibold">
-            {title}
-          </h2>
+          <div className="min-w-0">
+            <h2 id={id} className="text-base font-semibold">
+              {title}
+            </h2>
+            {badge && <div className="mt-2">{badge}</div>}
+          </div>
           <IconButton label="Close dialog" onClick={onClose} className="-mt-1 -mr-2 size-8">
             <X size={16} />
           </IconButton>
         </div>
         <div className="px-5 pt-2 pb-5 text-muted">{children}</div>
-        <div className="flex justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>
+        <div className={cx('flex justify-end gap-2 px-5', plainFooter ? 'pb-4' : 'border-t border-line py-3')}>{footer}</div>
       </div>
     </div>
   )

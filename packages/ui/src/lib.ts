@@ -124,6 +124,15 @@ export function fmtDuration(ms: number): string {
   return plural(Math.floor(ms / DAY), 'day')
 }
 
+/** Elapsed time in at most two units, e.g. "8 seconds", "5 hours 16 minutes", "1 day 7 hours". */
+export function fmtElapsed(ms: number): string {
+  const two = (n: number, big: string, rest: number, small: string) => (rest ? `${plural(n, big)} ${plural(rest, small)}` : plural(n, big))
+  if (ms < MIN) return plural(Math.max(0, Math.floor(ms / 1000)), 'second')
+  if (ms < HOUR) return plural(Math.floor(ms / MIN), 'minute')
+  if (ms < DAY) return two(Math.floor(ms / HOUR), 'hour', Math.floor((ms % HOUR) / MIN), 'minute')
+  return two(Math.floor(ms / DAY), 'day', Math.floor((ms % DAY) / HOUR), 'hour')
+}
+
 export const automatedOpens = (e: TrackedEmail): TrackEvent[] => e.events.filter((v) => v.kind === 'automated')
 
 export const tokenExpiresAt = (e: TrackedEmail, days: number): number => e.sentAt + days * DAY
@@ -148,43 +157,91 @@ export interface TimelineEntry {
   at: number
   kind: 'sent' | EventKind
   title: string
+  /** What happened, in plain words. */
   text: string
+  /** The recipient whose copy the event came from; null for the send or a shared copy. */
+  recipient: Recipient | null
+  /** How the event counts towards detected opens. */
+  counted: string
+  /** What the event can and can't tell. */
+  note: string
 }
+
+const OPEN_NOTE = 'A detected open means the tracking image was requested. It does not confirm that a person read the email.'
+const AUTOMATED_NOTE =
+  'Mail security scanners often fetch images before the recipient sees the email, so this request is kept apart from detected opens.'
 
 /** The send followed by every event, oldest first, described in plain words. */
 export function timeline(e: TrackedEmail): TimelineEntry[] {
-  const name = (id: string | null) => e.recipients.find((r) => r.id === id)?.name ?? null
+  const recipient = (id: string | null) => (e.sendMode === 'shared' ? null : (e.recipients.find((r) => r.id === id) ?? null))
   const count = e.recipients.length
   const sentText =
     count === 1
       ? `Sent from Zoho Mail to ${e.recipients[0].name}.`
       : e.sendMode === 'individual'
-        ? `Sent from Zoho Mail as a separate copy for each of ${count} recipients.`
+        ? `Sent from Zoho Mail as a separate copy for each of ${count} recipients, each with its own tracking image.`
         : `Sent from Zoho Mail as one copy shared by ${count} recipients.`
+  const sentNote =
+    count === 1
+      ? 'Opens are recorded when the tracking image in this email is requested.'
+      : e.sendMode === 'individual'
+        ? 'Opens can be tied to a recipient because each one received their own copy.'
+        : 'This email went out as one shared copy, so an open can’t be tied to a recipient.'
 
   const opens = detectedOpens(e)
-  const seen = new Set<string>()
-  const entries: TimelineEntry[] = [{ id: 'sent', at: e.sentAt, kind: 'sent', title: 'Email sent', text: sentText }]
+  const totals = new Map<string | null, number>()
+  for (const v of opens) {
+    const key = recipient(v.recipientId)?.id ?? null
+    totals.set(key, (totals.get(key) ?? 0) + 1)
+  }
+  const seen = new Map<string | null, number>()
+  const entries: TimelineEntry[] = [
+    {
+      id: 'sent',
+      at: e.sentAt,
+      kind: 'sent',
+      title: 'Email sent',
+      text: sentText,
+      recipient: null,
+      counted: 'Not an open',
+      note: sentNote,
+    },
+  ]
 
   for (const v of e.events) {
-    const who = name(v.recipientId)
+    const r = recipient(v.recipientId)
     if (v.kind === 'automated') {
       const reason = v.reason ? `${v.reason.replace(/\.$/, '')}. ` : ''
       entries.push({
         id: v.id,
         at: v.at,
         kind: 'automated',
-        title: who ? `Possible automated open, ${who}’s copy` : 'Possible automated open',
+        title: r ? `Possible automated open, ${r.name}’s copy` : 'Possible automated open',
         text: `${reason}Not counted as a detected open.`,
+        recipient: r,
+        counted: 'Not counted as a detected open',
+        note: AUTOMATED_NOTE,
       })
       continue
     }
-    let text = ''
-    if (v === opens[0]) text = 'First detected open.'
-    else if (v === opens[opens.length - 1]) text = 'Most recent detected open.'
-    else if (v.recipientId && !seen.has(v.recipientId) && count > 1) text = 'First detected open of this recipient’s copy.'
-    if (v.recipientId) seen.add(v.recipientId)
-    entries.push({ id: v.id, at: v.at, kind: 'detected', title: who ? `Detected open, ${who}` : 'Detected open', text })
+    const key = r?.id ?? null
+    const nth = (seen.get(key) ?? 0) + 1
+    seen.set(key, nth)
+    let lead = ''
+    if (v === opens[0]) lead = 'First detected open. '
+    else if (v === opens[opens.length - 1]) lead = 'Most recent detected open. '
+    else if (r && nth === 1 && count > 1) lead = 'First detected open of this recipient’s copy. '
+    const requested = r ? `The tracking image in ${r.name}’s copy was requested` : 'The tracking image was requested'
+    entries.push({
+      id: v.id,
+      at: v.at,
+      kind: 'detected',
+      title: r ? `Detected open, ${r.name}` : 'Detected open',
+      text: `${lead}${requested}${nth > 1 ? ' again' : ''}.`,
+      recipient: r,
+      counted: `Detected open, ${nth} of ${totals.get(key)}${r && count > 1 ? ` for ${r.name}` : ''}`,
+      note: OPEN_NOTE,
+    })
   }
   return entries
 }
