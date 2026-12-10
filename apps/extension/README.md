@@ -10,6 +10,12 @@ the notification preferences.
 The extension marks Zoho Mail as connected the first time it sees your
 mailbox open in a tab. It uses no Zoho API.
 
+The popup's **Open dashboard** opens the dashboard as a page of the
+extension, showing the history kept in this browser. Revoking or deleting
+there also revokes or deletes the tokens on the tracking server. Settings the
+extension does not apply yet (for example quiet hours or automatic deletion)
+are shown disabled with "Not available yet".
+
 ## How sending is tracked
 
 The InboxBeacon icon appears in Zoho Mail's compose toolbar, before the
@@ -74,8 +80,8 @@ Then in Chrome: open `chrome://extensions`, turn on Developer mode, choose
 npm run dev -w @inboxbeacon/extension
 ```
 
-Open `http://localhost:5184/popup.html` to see the popup as a normal page,
-using in-memory storage. Add `?demo` to preview the connected state with
+Open `http://localhost:5184/popup.html` (or `dashboard.html`) to see the
+popup or the dashboard as a normal page, using in-memory storage. Add `?demo` to preview the connected state with
 sample data. The sample data exists only in development and is not included
 in the built extension.
 

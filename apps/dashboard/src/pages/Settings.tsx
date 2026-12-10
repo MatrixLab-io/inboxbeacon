@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Bell, Bot, Coffee, Database, Download, Inbox, MailOpen, Plug, ShieldCheck, Star, Trash2, type LucideIcon } from 'lucide-react'
 import { useConnectProvider } from '../components/states'
+import { Gated } from '../components/NotAvailable'
 import { Button, Callout, ConfirmDialog, cx, Select, SettingRow, Switch } from '@inboxbeacon/ui'
 import { download, fmtBytes, historyBytes, REPO_URL, STORAGE_QUOTA_BYTES, toCsv } from '@inboxbeacon/ui'
 import { supportUrl } from '../env'
@@ -128,7 +129,7 @@ const ProviderIcon = () => (
 
 /* ---------- Sections ---------- */
 function Provider() {
-  const { view, account, updateSettings, toast } = useStore()
+  const { view, account, available, updateSettings, toast } = useStore()
   const connect = useConnectProvider()
   const [confirming, setConfirming] = useState(false)
 
@@ -149,7 +150,13 @@ function Provider() {
               )
             }
           >
-            <Button onClick={() => setConfirming(true)}>Disconnect</Button>
+            <Gated on={available('providerConnected')}>
+              {(disabled) => (
+                <Button disabled={disabled} onClick={() => setConfirming(true)}>
+                  Disconnect
+                </Button>
+              )}
+            </Gated>
           </ItemRow>
         ) : (
           <ItemRow icon={<ProviderIcon />} name="Zoho Mail" text="Not connected. Tracking is paused until you connect.">
@@ -181,7 +188,7 @@ function Provider() {
 }
 
 function Tracking() {
-  const { settings, updateSettings } = useStore()
+  const { settings, available, updateSettings } = useStore()
   return (
     <Card title="Tracking preferences">
       <SettingRow title="Track new emails by default" description="You can still turn tracking off for a single email before sending.">
@@ -195,15 +202,20 @@ function Tracking() {
         title="Emails with several recipients"
         description="Opens can be tied to a recipient only when each one gets their own copy. InboxBeacon never changes how an email is sent without asking."
       >
-        <Select
-          label="Emails with several recipients"
-          value={settings.individualSend}
-          onChange={(v) => updateSettings({ individualSend: v })}
-          options={[
-            { value: 'ask', label: 'Ask before sending separate copies' },
-            { value: 'never', label: 'Always send one shared copy' },
-          ]}
-        />
+        <Gated on={available('individualSend')}>
+          {(disabled) => (
+            <Select
+              disabled={disabled}
+              label="Emails with several recipients"
+              value={settings.individualSend}
+              onChange={(v) => updateSettings({ individualSend: v })}
+              options={[
+                { value: 'ask', label: 'Ask before sending separate copies' },
+                { value: 'never', label: 'Always send one shared copy' },
+              ]}
+            />
+          )}
+        </Gated>
       </SettingRow>
       <SettingRow
         title="Flag possible automated opens"
@@ -216,23 +228,28 @@ function Tracking() {
         />
       </SettingRow>
       <SettingRow title="Ignore repeat requests" description="Requests for the same email inside this window count once.">
-        <Select
-          label="Ignore repeat requests within"
-          value={settings.dedupeWindow}
-          onChange={(v) => updateSettings({ dedupeWindow: v })}
-          options={[
-            { value: '30s', label: 'Within 30 seconds' },
-            { value: '1m', label: 'Within 1 minute' },
-            { value: '5m', label: 'Within 5 minutes' },
-          ]}
-        />
+        <Gated on={available('dedupeWindow')}>
+          {(disabled) => (
+            <Select
+              disabled={disabled}
+              label="Ignore repeat requests within"
+              value={settings.dedupeWindow}
+              onChange={(v) => updateSettings({ dedupeWindow: v })}
+              options={[
+                { value: '30s', label: 'Within 30 seconds' },
+                { value: '1m', label: 'Within 1 minute' },
+                { value: '5m', label: 'Within 5 minutes' },
+              ]}
+            />
+          )}
+        </Gated>
       </SettingRow>
     </Card>
   )
 }
 
 function NotificationPrefs() {
-  const { settings, updateSettings } = useStore()
+  const { settings, available, updateSettings } = useStore()
   return (
     <Card title="Notification preferences" description="Browser permission is managed in the notification center.">
       <SettingRow title="First detected open" description="One notification the first time an email’s tracking image is requested.">
@@ -242,11 +259,16 @@ function NotificationPrefs() {
         <Switch label="Every detected open" checked={settings.notifyEveryOpen} onChange={(v) => updateSettings({ notifyEveryOpen: v })} />
       </SettingRow>
       <SettingRow title="Possible automated opens" description="Requests that look like proxies, scanners or pre-fetching.">
-        <Switch
-          label="Possible automated opens"
-          checked={settings.notifyAutomated}
-          onChange={(v) => updateSettings({ notifyAutomated: v })}
-        />
+        <Gated on={available('notifyAutomated')}>
+          {(disabled) => (
+            <Switch
+              disabled={disabled}
+              label="Possible automated opens"
+              checked={settings.notifyAutomated}
+              onChange={(v) => updateSettings({ notifyAutomated: v })}
+            />
+          )}
+        </Gated>
       </SettingRow>
       <div className="px-4 py-3">
         <Link to="/notifications?tab=prefs" className="text-[13px] font-medium text-accent hover:underline">
@@ -271,33 +293,43 @@ function Where({ title, items }: { title: string; items: string[] }) {
 }
 
 function Privacy() {
-  const { settings, updateSettings } = useStore()
+  const { settings, available, updateSettings } = useStore()
   return (
     <>
       <Card title="Privacy">
         <SettingRow title="Tracking tokens expire after" description="Requests for an expired token are ignored.">
-          <Select
-            label="Tracking tokens expire after"
-            value={settings.tokenExpiry}
-            onChange={(v) => updateSettings({ tokenExpiry: v })}
-            options={[
-              { value: '30', label: '30 days' },
-              { value: '90', label: '90 days' },
-              { value: '180', label: '180 days' },
-            ]}
-          />
+          <Gated on={available('tokenExpiry')}>
+            {(disabled) => (
+              <Select
+                disabled={disabled}
+                label="Tracking tokens expire after"
+                value={settings.tokenExpiry}
+                onChange={(v) => updateSettings({ tokenExpiry: v })}
+                options={[
+                  { value: '30', label: '30 days' },
+                  { value: '90', label: '90 days' },
+                  { value: '180', label: '180 days' },
+                ]}
+              />
+            )}
+          </Gated>
         </SettingRow>
         <SettingRow title="Delete history automatically" description="Removes old tracking records from this browser.">
-          <Select
-            label="Delete history automatically"
-            value={settings.autoDelete}
-            onChange={(v) => updateSettings({ autoDelete: v })}
-            options={[
-              { value: 'never', label: 'Never' },
-              { value: '90', label: 'After 90 days' },
-              { value: '365', label: 'After 1 year' },
-            ]}
-          />
+          <Gated on={available('autoDelete')}>
+            {(disabled) => (
+              <Select
+                disabled={disabled}
+                label="Delete history automatically"
+                value={settings.autoDelete}
+                onChange={(v) => updateSettings({ autoDelete: v })}
+                options={[
+                  { value: 'never', label: 'Never' },
+                  { value: '90', label: 'After 90 days' },
+                  { value: '365', label: 'After 1 year' },
+                ]}
+              />
+            )}
+          </Gated>
         </SettingRow>
       </Card>
       <Card title="Where your data lives">

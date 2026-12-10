@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// Entries: the popup page and the background service worker. The service
+// Entries: the popup, the dashboard page and the background service worker. The service
 // worker keeps a fixed file name because manifest.json refers to it. The
 // content script is built separately, see vite.content.config.ts.
 export default defineConfig({
@@ -14,6 +14,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         popup: resolve(import.meta.dirname, 'popup.html'),
+        dashboard: resolve(import.meta.dirname, 'dashboard.html'),
         background: resolve(import.meta.dirname, 'src/background.ts'),
       },
       output: {

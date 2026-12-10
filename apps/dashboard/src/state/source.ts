@@ -16,6 +16,12 @@ export interface Snapshot {
 export interface DataSource {
   /** demo: generated sample data, with the demo controls shown. live: real tracking data. */
   kind: 'demo' | 'live'
+  /**
+   * Settings this source cannot apply yet. Their controls are shown disabled, so
+   * nothing appears to work that does not. providerConnected stands for
+   * disconnecting, browserPermission for turning notifications off.
+   */
+  unavailable?: readonly (keyof Settings)[]
   load(): Promise<Snapshot>
   /** Persists changed parts of the snapshot. */
   save(patch: Partial<Pick<Snapshot, 'emails' | 'notices' | 'settings'>>): Promise<void>

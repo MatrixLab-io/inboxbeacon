@@ -6,10 +6,14 @@ import type { TrackedEmail } from '@inboxbeacon/ui'
 import { Button, EmptyState, ErrorState, Panel, Skeleton } from '@inboxbeacon/ui'
 
 export function useConnectProvider() {
-  const { connectProvider, toast } = useStore()
+  const { connectProvider, toast, demo } = useStore()
   return () => {
     connectProvider()
-    toast('Zoho Mail connected. This is simulated in the prototype.')
+    toast(
+      demo
+        ? 'Zoho Mail connected. This is simulated in the prototype.'
+        : 'Zoho Mail opened in a new tab. InboxBeacon connects once your mailbox loads.',
+    )
   }
 }
 

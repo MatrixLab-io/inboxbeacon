@@ -9,6 +9,12 @@ import { defaultNotifier, sendTestNotification, type NotificationCheck } from '.
 
 type Tab = 'activity' | 'prefs'
 
+/** The extension's dashboard page; it uses hash routing. */
+const dashboardUrl = (path = '/') => {
+  const page = typeof chrome !== 'undefined' && chrome.runtime?.getURL ? chrome.runtime.getURL('dashboard.html') : 'dashboard.html'
+  return path === '/' ? page : `${page}#${path}`
+}
+
 /** Opens a page in a new tab: through the extension API when present, otherwise as a normal link would. */
 function openTab(url: string) {
   if (typeof chrome !== 'undefined' && chrome.tabs?.create) void chrome.tabs.create({ url })
@@ -68,21 +74,19 @@ function Shell({ connected, children }: { connected: boolean; children?: ReactNo
       </header>
       {children}
       <footer className="mt-auto flex shrink-0 gap-2 border-t border-line px-4 py-3">
-        {/* The dashboard is not part of the extension yet, so these do nothing and say so. */}
         <button
           type="button"
-          disabled
-          title="The dashboard is not available from the extension yet"
-          className="flex min-h-11 flex-1 items-center justify-center rounded-control bg-primary font-semibold text-on-primary disabled:opacity-50"
+          onClick={() => openTab(dashboardUrl())}
+          className="flex min-h-11 flex-1 items-center justify-center rounded-control bg-primary font-semibold text-on-primary hover:opacity-90"
         >
           Open dashboard
         </button>
         <button
           type="button"
-          disabled
+          onClick={() => openTab(dashboardUrl('/settings'))}
           aria-label="Settings"
-          title="Settings are not available from the extension yet"
-          className="grid size-11 place-items-center rounded-control border border-line text-muted disabled:opacity-50"
+          title="Settings"
+          className="grid size-11 place-items-center rounded-control border border-line text-muted hover:bg-sunken hover:text-fg"
         >
           <SettingsIcon size={17} aria-hidden />
         </button>
