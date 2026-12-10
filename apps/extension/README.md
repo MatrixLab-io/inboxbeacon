@@ -19,11 +19,12 @@ the first time when an email is tracked, not on install.
 
 ## Permissions
 
-| Permission                                      | Why                                                         |
-| ----------------------------------------------- | ----------------------------------------------------------- |
-| `storage`                                       | Keep history and preferences in this browser                |
-| Host access to the tracking server              | Register tokens and read events from the background         |
-| Content script on Zoho Mail (`mail.zoho.*/zm/`) | Notice that a signed-in mailbox is open. Reads nothing else |
+| Permission                                                      | Why                                                                                                                |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `storage`                                                       | Keep history and preferences in this browser                                                                       |
+| Host access to the tracking server                              | Register tokens and read events from the background                                                                |
+| Content script on Zoho Mail (`mail.zoho.*/zm/`)                 | Notice that a signed-in mailbox is open. Reads nothing else                                                        |
+| `declarativeNetRequestWithHostAccess`, host access to Zoho Mail | Stop this browser requesting your own tracking images inside Zoho Mail, so your own views are not counted as opens |
 
 Chrome describes the Zoho Mail access as "read and change your data" on
 those sites. No access to other sites, tabs or browsing history is requested.
@@ -55,3 +56,10 @@ in the built extension.
 against the worker's own request handler in
 `apps/worker/src/client-contract.test.ts`, so a change to either side that
 breaks the contract fails the tests.
+
+## Your own views
+
+Zoho Mail loads images straight from their address, including in the compose
+editor and in your Sent folder. The extension blocks requests for its
+tracking images when they come from a Zoho Mail page in this browser. Opening
+your own sent mail on a phone or in another browser is still counted.
