@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Bell, Bot, MailOpen, Plug, Send, Settings as SettingsIcon, type LucideIcon } from 'lucide-react'
 import { Arcs, Button, cx, fmtRel, Mark, Switch } from '@inboxbeacon/ui'
 import { loadState, savePreferences, type Area, type ExtensionState, type Preferences } from '../storage'
+import { SYNC_NOW } from '../messages'
 import { recentActivity, todaySummary } from '../summary'
 import { ZOHO_MAIL_URL } from '../zoho'
 
@@ -18,9 +19,18 @@ export function Popup({ area }: { area: Area }) {
 
   useEffect(() => {
     let active = true
-    void loadState(area).then((s) => active && setState(s))
+    const reload = () => void loadState(area).then((s) => active && setState(s))
+    reload()
+    // Fetch new events now rather than waiting for the next scheduled run, and
+    // follow any change the background writes while the popup is open.
+    const extension = typeof chrome !== 'undefined' && chrome.runtime?.id
+    if (extension) {
+      void chrome.runtime.sendMessage({ type: SYNC_NOW }).catch(() => {})
+      chrome.storage.onChanged.addListener(reload)
+    }
     return () => {
       active = false
+      if (extension) chrome.storage.onChanged.removeListener(reload)
     }
   }, [area])
 

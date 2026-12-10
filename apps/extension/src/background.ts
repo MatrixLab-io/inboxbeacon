@@ -1,7 +1,8 @@
 import { createClient } from './api'
-import { EMAIL_SENT, PROVIDER_SEEN } from './messages'
+import { EMAIL_SENT, PROVIDER_SEEN, SYNC_NOW } from './messages'
 import { SELF_OPEN_RULE_ID, selfOpenRule } from './self-opens'
 import { DEFAULT_STATE, defaultArea, loadState, savePreferences } from './storage'
+import { syncEvents } from './sync'
 import { isEmailSent, recordSentEmail } from './tracking'
 import { isZohoMailUrl } from './zoho'
 
@@ -34,8 +35,30 @@ let queue: Promise<unknown> = Promise.resolve()
 
 // Messages from the Zoho Mail content script. Trusted only when they come from
 // this extension, running in a Zoho Mail tab.
-chrome.runtime.onMessage.addListener((message: unknown, sender) => {
-  if (sender.id !== chrome.runtime.id || !isZohoMailUrl(sender.tab?.url)) return
+const SYNC_ALARM = 'inboxbeacon-sync'
+
+/** Fetches new events, after any email still being recorded. Failures wait for the next run. */
+const sync = () => {
+  queue = queue.then(() => syncEvents(defaultArea(), createClient)).catch(() => {})
+  return queue
+}
+
+// Every minute; Chrome keeps the alarm across restarts once created.
+void chrome.alarms.get(SYNC_ALARM).then(async (alarm) => {
+  if (!alarm) await chrome.alarms.create(SYNC_ALARM, { periodInMinutes: 1 })
+})
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === SYNC_ALARM) void sync()
+})
+
+chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
+  if (sender.id !== chrome.runtime.id) return
+  // The popup, an extension page, asks for an immediate fetch.
+  if ((message as { type?: unknown } | null)?.type === SYNC_NOW && !sender.tab) {
+    void sync().then(() => sendResponse(true))
+    return true
+  }
+  if (!isZohoMailUrl(sender.tab?.url)) return
   const type = (message as { type?: unknown } | null)?.type
   if (type === PROVIDER_SEEN) {
     void savePreferences(defaultArea(), { providerConnected: true })

@@ -18,6 +18,8 @@ export interface ExtensionState {
   serverUrl: string
   /** Created the first time an email is tracked, not before. */
   installation: Installation | null
+  /** The last tracking server event already fetched. */
+  eventsCursor: number
 }
 
 export const DEFAULT_STATE: ExtensionState = {
@@ -26,6 +28,7 @@ export const DEFAULT_STATE: ExtensionState = {
   notices: [],
   serverUrl: DEFAULT_SERVER_URL,
   installation: null,
+  eventsCursor: 0,
 }
 
 /** The part of chrome.storage.local this module uses, so tests can supply their own. */
