@@ -18,7 +18,7 @@ visual reference. Only the dashboard foundation exists in code so far.
 apps/
   dashboard/     React + TypeScript + Vite + Tailwind CSS   (exists)
   extension/     Chrome Manifest V3 extension               (planned)
-  worker/        Cloudflare Worker + D1 migrations          (all endpoints except rate limiting)
+  worker/        Cloudflare Worker + D1 migrations          (complete, not deployed)
 packages/        Shared code, added when a second app needs it (planned)
   types/           Shared TypeScript types
   tracking-core/   Tokens, event classification, dedupe
@@ -77,6 +77,10 @@ The dashboard reads history from extension storage, not from the server.
 logic is written against a small `Store` interface, so it is unit tested in
 memory and backed by D1 in production. See `apps/worker/README.md` for what
 is stored, how requests are classified and the known limits.
+
+One worker serves every user. A user is an installation with its own
+credential; every read, revoke and delete is scoped to it. Self-hosting is
+the same code deployed to another Cloudflare account.
 
 ## Tooling
 

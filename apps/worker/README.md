@@ -3,9 +3,12 @@
 A Cloudflare Worker that serves the tracking image and records open events
 in a D1 database.
 
-Status: serves the tracking image, registers installations and tokens,
-returns recorded events, and revokes and deletes tokens. Rate limiting is not
-built yet, and nothing is deployed.
+Status: all planned endpoints and rate limiting are in place. Nothing is
+deployed, and it has only been run locally.
+
+One worker serves every user. Each user is an installation with its own
+credential, and can only read, revoke or delete its own tokens and events.
+Anyone can also deploy their own copy and point the extension at it.
 
 ## What it stores
 
@@ -31,8 +34,7 @@ Creates an installation and returns `{ "id", "credential" }`. The credential
 is returned once and stored only as a hash, so it cannot be recovered. Keep
 it in the extension's local storage.
 
-This endpoint needs no credential, so it must sit behind rate limiting
-before the worker is deployed.
+This endpoint needs no credential, so it is rate limited per client address.
 
 ### `POST /v1/tokens`
 
@@ -90,6 +92,25 @@ undone. Returns `{ "deleted" }`, the number of tokens removed.
 
 Only the calling installation's tokens are affected. Hashes that belong to
 another installation are ignored. At most 100 hashes per request.
+
+## Rate limits
+
+Limits use Cloudflare's Workers Rate Limiting binding, configured in
+`wrangler.jsonc`. They are counted per Cloudflare location, so they are
+approximate. A limited request gets `429` with `Retry-After: 60`.
+
+| What                     | Limit          | Counted per                        |
+| ------------------------ | -------------- | ---------------------------------- |
+| `POST /v1/installations` | 10 per minute  | Client address, hashed             |
+| Every authenticated call | 120 per minute | Installation                       |
+| `GET /o/<token>.gif`     | Not limited    | An email must always get its image |
+
+The client address is hashed and used only as the counter key for creating
+installations. It is not written to the database or to logs. Several people
+behind one shared address share that allowance.
+
+Both bindings are optional. Without them the worker runs with no limits,
+and if the limiter itself fails the request is allowed.
 
 ## Detected or possibly automated
 
