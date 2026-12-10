@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Bell, Bot, MailOpen, Plug, Send, Settings as SettingsIcon, type LucideIcon } from 'lucide-react'
+import { Bell, Bot, MailOpen, Plug, Send, Settings as SettingsIcon, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { Arcs, Button, cx, fmtRel, Mark, Switch } from '@inboxbeacon/ui'
 import { loadState, savePreferences, type Area, type ExtensionState, type Preferences } from '../storage'
 import { SYNC_NOW } from '../messages'
 import { recentActivity, todaySummary } from '../summary'
 import { ZOHO_MAIL_URL } from '../zoho'
+import { defaultNotifier, sendTestNotification, type NotificationCheck } from '../notification-check'
 
 type Tab = 'activity' | 'prefs'
 
@@ -40,10 +41,15 @@ export function Popup({ area }: { area: Area }) {
     const preferences = await savePreferences(area, patch)
     setState((s) => s && { ...s, preferences })
   }
+  const setCheck = async (notificationCheck: NotificationCheck) => {
+    await area.set({ notificationCheck })
+    setState((s) => s && { ...s, notificationCheck })
+  }
+  const test = async () => setCheck(await sendTestNotification(defaultNotifier()))
 
   return (
     <Shell connected={state.preferences.providerConnected}>
-      {state.preferences.providerConnected ? <Connected state={state} update={update} /> : <NoProvider />}
+      {state.preferences.providerConnected ? <Connected state={state} update={update} check={{ set: setCheck, test }} /> : <NoProvider />}
     </Shell>
   )
 }
@@ -51,7 +57,7 @@ export function Popup({ area }: { area: Area }) {
 function Shell({ connected, children }: { connected: boolean; children?: ReactNode }) {
   return (
     <div className="flex h-[560px] w-[380px] flex-col overflow-hidden bg-surface text-fg">
-      <header className="relative flex items-center gap-2.5 overflow-hidden bg-ink px-4 py-3.5 text-white">
+      <header className="relative flex shrink-0 items-center gap-2.5 overflow-hidden bg-ink px-4 py-3.5 text-white">
         <Arcs size={120} />
         <Mark size={28} />
         <span className="flex-1 text-[15px] font-bold">InboxBeacon</span>
@@ -61,7 +67,7 @@ function Shell({ connected, children }: { connected: boolean; children?: ReactNo
         </span>
       </header>
       {children}
-      <footer className="mt-auto flex gap-2 border-t border-line px-4 py-3">
+      <footer className="mt-auto flex shrink-0 gap-2 border-t border-line px-4 py-3">
         {/* The dashboard is not part of the extension yet, so these do nothing and say so. */}
         <button
           type="button"
@@ -104,7 +110,20 @@ function NoProvider() {
   )
 }
 
-function Connected({ state, update }: { state: ExtensionState; update: (patch: Partial<Preferences>) => void }) {
+interface CheckActions {
+  set: (next: NotificationCheck) => void
+  test: () => void
+}
+
+function Connected({
+  state,
+  update,
+  check,
+}: {
+  state: ExtensionState
+  update: (patch: Partial<Preferences>) => void
+  check: CheckActions
+}) {
   const [tab, setTab] = useState<Tab>('activity')
   const [now] = useState(() => Date.now())
   const { preferences: p, emails, notices } = state
@@ -114,7 +133,7 @@ function Connected({ state, update }: { state: ExtensionState; update: (patch: P
   return (
     <>
       <h1 className="sr-only">InboxBeacon extension</h1>
-      <div className="flex items-center justify-between gap-3 py-1.5 pr-4 pl-4">
+      <div className="flex shrink-0 items-center justify-between gap-3 py-1.5 pr-4 pl-4">
         <div>
           <div className="font-semibold">Track new emails</div>
           <div className="text-xs text-muted">
@@ -124,7 +143,7 @@ function Connected({ state, update }: { state: ExtensionState; update: (patch: P
         <Switch label="Track new emails" checked={p.trackNewEmails} onChange={(v) => update({ trackNewEmails: v })} />
       </div>
 
-      <div className="px-4 pb-3">
+      <div className="shrink-0 px-4 pb-3">
         <div className="mb-1.5 text-xs font-semibold text-muted">Today</div>
         <div className="flex gap-2">
           <Figure value={today.tracked} label="Tracked" icon={Send} full={`${today.tracked} emails tracked today`} />
@@ -133,7 +152,9 @@ function Connected({ state, update }: { state: ExtensionState; update: (patch: P
         </div>
       </div>
 
-      <div role="tablist" aria-label="Popup sections" className="flex gap-5 border-b border-line px-4">
+      {state.notificationCheck !== 'done' && <NotificationCard step={state.notificationCheck} check={check} />}
+
+      <div role="tablist" aria-label="Popup sections" className="flex shrink-0 gap-5 border-b border-line px-4">
         {(
           [
             ['activity', 'Recent activity'],
@@ -189,6 +210,9 @@ function Connected({ state, update }: { state: ExtensionState; update: (patch: P
           <Pref label="Notify on first detected open" checked={p.notifyFirstOpen} onChange={(v) => update({ notifyFirstOpen: v })} />
           <Pref label="Notify on every detected open" checked={p.notifyEveryOpen} onChange={(v) => update({ notifyEveryOpen: v })} />
           <Pref label="Flag possible automated opens" checked={p.flagAutomated} onChange={(v) => update({ flagAutomated: v })} />
+          <button type="button" onClick={check.test} className="mx-4 mt-1.5 text-[13px] font-medium text-accent hover:underline">
+            Send a test notification
+          </button>
           <p className="mx-4 mt-1.5 text-xs text-muted">More options are in the dashboard settings.</p>
         </div>
       )}
@@ -216,5 +240,72 @@ function Pref({ label, checked, onChange }: { label: string; checked: boolean; o
       <span className="text-[13px] font-medium">{label}</span>
       <Switch label={label} checked={checked} onChange={onChange} />
     </div>
+  )
+}
+
+/** Asks the user to confirm that notifications reach them; Chrome cannot tell whether the computer shows them. */
+function NotificationCard({ step, check }: { step: Exclude<NotificationCheck, 'done'>; check: CheckActions }) {
+  const content = {
+    ask: {
+      icon: Bell,
+      title: 'Get notified when an email is opened',
+      text: 'InboxBeacon shows a browser notification on the first detected open. Check that your computer lets Chrome show them.',
+      actions: [
+        ['Send a test notification', 'primary', check.test],
+        ['Not now', 'ghost', () => check.set('done')],
+      ],
+    },
+    sent: {
+      icon: Bell,
+      title: 'Did a notification appear?',
+      text: 'It says "InboxBeacon test" and may take a few seconds. It shows in the corner of your screen or in the notification centre.',
+      actions: [
+        ['Yes, I saw it', 'primary', () => check.set('done')],
+        ['No, nothing appeared', 'secondary', () => check.set('failed')],
+      ],
+    },
+    failed: {
+      icon: TriangleAlert,
+      title: 'Allow Chrome to show notifications',
+      text: (
+        <>
+          <span className="mt-0.5 block">
+            <b className="font-semibold text-fg">Mac:</b> System Settings → Notifications → Google Chrome → Allow
+          </span>
+          <span className="mt-0.5 block">
+            <b className="font-semibold text-fg">Windows:</b> Settings → System → Notifications → Chrome
+          </span>
+          <span className="mt-0.5 block">Focus or Do Not Disturb also hides them.</span>
+        </>
+      ),
+      actions: [
+        ['Try again', 'primary', check.test],
+        ['Skip', 'ghost', () => check.set('done')],
+      ],
+    },
+  }[step] as { icon: LucideIcon; title: string; text: ReactNode; actions: [string, 'primary' | 'secondary' | 'ghost', () => void][] }
+  const Icon = content.icon
+
+  return (
+    <section aria-labelledby="notification-check-title" className="mx-4 mb-3 shrink-0 rounded-control bg-soft px-3.5 py-3 text-fg">
+      <div className="flex gap-2.5">
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface text-accent">
+          <Icon size={14} aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <h2 id="notification-check-title" className="font-semibold">
+            {content.title}
+          </h2>
+          <p className="mt-0.5 text-[12.5px] leading-[1.45] text-muted">{content.text}</p>
+        </div>
+      </div>
+      <div className="mt-2.5 ml-[38px] flex flex-wrap gap-2">
+        {content.actions.map(([label, variant, onClick]) => (
+          <Button key={label} size="sm" variant={variant} onClick={onClick}>
+            {label}
+          </Button>
+        ))}
+      </div>
+    </section>
   )
 }
