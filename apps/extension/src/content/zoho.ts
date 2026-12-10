@@ -4,7 +4,7 @@
 import { newToken, pixelUrl } from '../api'
 import { EMAIL_SENT, PROVIDER_SEEN, type EmailSentMessage } from '../messages'
 import { DEFAULT_STATE, type ExtensionState } from '../storage'
-import { editorBody, insertPixel, readCompose, removePixels, SELECTORS } from './compose'
+import { editorBody, findEditor, insertPixel, readCompose, removePixels, SELECTORS } from './compose'
 
 const MAILBOX = '#zm_mainTab'
 /** How long after pressing Send the compose window may take to close and still count as sent. */
@@ -42,7 +42,10 @@ async function attach(root: HTMLElement) {
   const label = document.createElement('span')
   control.append(dot, label)
   const render = () => {
-    const available = editorBody(root) !== null
+    const editor = findEditor(root)
+    const available = 'body' in editor
+    // Shown in bug reports: why the editor was judged unusable.
+    control.dataset.editor = 'body' in editor ? 'ok' : editor.problem
     const on = tracking && available
     dot.style.background = on ? '#4F46E5' : 'rgba(128,128,128,.6)'
     label.textContent = !available ? 'Tracking unavailable' : on ? 'Tracking on' : 'Tracking off'
@@ -60,6 +63,9 @@ async function attach(root: HTMLElement) {
   })
   render()
   root.querySelector(SELECTORS.send)?.parentElement?.append(control)
+  // The editor loads after the toolbar and can switch between rich and plain
+  // text, so keep the control in step for as long as the window is open.
+  const refresh = window.setInterval(() => (root.isConnected ? render() : clearInterval(refresh)), 1000)
 
   const cancel = () => {
     if (!pending) return
