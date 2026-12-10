@@ -298,7 +298,7 @@ function Body({ emails }: { emails: TrackedEmail[] }) {
                 <table className="w-full text-[13px]">
                   <thead className="border-b border-line text-left text-muted">
                     <tr>
-                      <th className="w-10 py-2.5 pl-4">
+                      <th className="w-12 py-2.5 pl-6">
                         <input
                           type="checkbox"
                           aria-label="Select all emails on this page"
@@ -314,7 +314,7 @@ function Body({ emails }: { emails: TrackedEmail[] }) {
                       {/* Open times show only when the table is wide enough; the email's page always shows them. */}
                       {th('first', 'First detected open', false, 'hidden @5xl:table-cell')}
                       {th('last', 'Last detected open', false, 'hidden @6xl:table-cell')}
-                      {th('opens', 'Detected opens', true, 'pr-4')}
+                      {th('opens', 'Detected opens', true, 'pr-6')}
                     </tr>
                   </thead>
                   <tbody>
@@ -327,7 +327,7 @@ function Body({ emails }: { emails: TrackedEmail[] }) {
                           selected.has(e.id) && 'bg-sunken',
                         )}
                       >
-                        <td className="py-2.5 pl-4" onClick={(ev) => ev.stopPropagation()}>
+                        <td className="py-2.5 pl-6" onClick={(ev) => ev.stopPropagation()}>
                           <input
                             type="checkbox"
                             aria-label={`Select “${e.subject}”`}
@@ -362,7 +362,7 @@ function Body({ emails }: { emails: TrackedEmail[] }) {
                           {fmtDateTime(firstOpen(e))}
                         </td>
                         <td className="tnum hidden px-3 py-2.5 whitespace-nowrap text-muted @6xl:table-cell">{fmtDateTime(lastOpen(e))}</td>
-                        <td className="tnum px-3 py-2.5 pr-4 text-right font-medium">{detectedOpens(e).length}</td>
+                        <td className="tnum px-3 py-2.5 pr-6 text-right font-medium">{detectedOpens(e).length}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -395,24 +395,25 @@ function Body({ emails }: { emails: TrackedEmail[] }) {
                   </li>
                 ))}
               </ul>
-            </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-[13px] text-muted">
-              <span className="tnum">
-                {current * PAGE_SIZE + 1}–{current * PAGE_SIZE + pageRows.length} of {rows.length} {rows.length === 1 ? 'email' : 'emails'}
-              </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-[13px] text-muted @3xl/rows:px-6">
                 <span className="tnum">
-                  Page {current + 1} of {pages}
+                  {current * PAGE_SIZE + 1}–{current * PAGE_SIZE + pageRows.length} of {rows.length}{' '}
+                  {rows.length === 1 ? 'email' : 'emails'}
                 </span>
-                <Button size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>
-                  <ChevronLeft size={15} />
-                  Previous
-                </Button>
-                <Button size="sm" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
-                  Next
-                  <ChevronRight size={15} />
-                </Button>
+                <div className="flex items-center gap-2">
+                  <span className="tnum">
+                    Page {current + 1} of {pages}
+                  </span>
+                  <Button size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>
+                    <ChevronLeft size={15} />
+                    Previous
+                  </Button>
+                  <Button size="sm" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
+                    Next
+                    <ChevronRight size={15} />
+                  </Button>
+                </div>
               </div>
             </div>
           </>
