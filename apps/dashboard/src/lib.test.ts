@@ -10,6 +10,7 @@ import {
   HOUR,
   lastOpen,
   MIN,
+  noticeTitle,
   recipientActivity,
   recipientLabel,
   statusOf,
@@ -185,5 +186,16 @@ describe('storage usage', () => {
   it('measures history as stored and grows with it', () => {
     expect(historyBytes([])).toBe(2)
     expect(historyBytes([email(), email()])).toBeGreaterThan(historyBytes([email()]))
+  })
+})
+
+describe('noticeTitle', () => {
+  it('names the recipient when the open can be attributed', () => {
+    expect(noticeTitle({ kind: 'detected', recipientName: 'Priya Nair' })).toBe('Detected open, Priya Nair')
+    expect(noticeTitle({ kind: 'automated', recipientName: 'Jonas Weber' })).toBe('Possible automated open, Jonas Weber')
+  })
+
+  it('says so when the open cannot be attributed', () => {
+    expect(noticeTitle({ kind: 'detected', recipientName: null })).toBe('Detected open, recipient not attributable')
   })
 })
