@@ -83,7 +83,7 @@ The dashboard reads history from extension storage, not from the server.
 | Format     | `npm run format`    |
 
 TypeScript strict mode, ESLint (typescript-eslint, react-hooks), Prettier,
-Vitest. CI runs type check, lint, test and build on every pull request.
+Vitest. CI runs format check, type check, lint, test and build on every pull request.
 
 ## Decided, not yet built
 
