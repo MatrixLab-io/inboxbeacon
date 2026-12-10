@@ -10,6 +10,7 @@ export const SELECTORS = {
   actions: '.zmCActions',
   send: '[data-testid="com_send"]',
   sendLater: '[data-testid="com_send_later"]',
+  more: '[data-testid="com_more_options"]',
   discard: '[data-testid="com_DiscardDraft_Icon"]',
   from: '[data-testid="com_cur_from_address"]',
   subject: '[data-testid="com_subject_field"] input',
