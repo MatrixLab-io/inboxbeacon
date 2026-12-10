@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { INSTALL_GUIDE, installHref } from './site'
+import { coffeeHref, INSTALL_GUIDE, installHref } from './site'
 
 describe('installHref', () => {
   it('opens the install guide while there is no store listing', () => {
@@ -16,5 +16,24 @@ describe('installHref', () => {
   it('ignores anything that is not a Chrome Web Store link', () => {
     expect(installHref('https://example.com/inboxbeacon')).toBe(INSTALL_GUIDE)
     expect(installHref('javascript:alert(1)')).toBe(INSTALL_GUIDE)
+  })
+})
+
+describe('coffeeHref', () => {
+  it('hides the coffee link until one is set', () => {
+    expect(coffeeHref(undefined)).toBeNull()
+    expect(coffeeHref('  ')).toBeNull()
+  })
+
+  it('accepts a Buy Me a Coffee page', () => {
+    expect(coffeeHref('https://buymeacoffee.com/someone')).toBe('https://buymeacoffee.com/someone')
+    expect(coffeeHref('https://www.buymeacoffee.com/some.one/')).toBe('https://www.buymeacoffee.com/some.one/')
+  })
+
+  it('rejects other addresses', () => {
+    expect(coffeeHref('http://buymeacoffee.com/someone')).toBeNull()
+    expect(coffeeHref('https://buymeacoffee.com/')).toBeNull()
+    expect(coffeeHref('https://buymeacoffee.com.evil.example/someone')).toBeNull()
+    expect(coffeeHref('https://example.com/coffee')).toBeNull()
   })
 })
