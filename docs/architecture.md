@@ -32,17 +32,17 @@ there is a second consumer, to avoid empty packages.
 
 ## Dashboard
 
-| Path                        | Purpose                                                                                                                 |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `src/index.css`             | Design tokens (colour, radius, shadow, motion) for light and dark                                                       |
-| `src/components/ui.tsx`     | Reusable controls: Button, Panel, StatusBadge, Switch, Select, Tabs, Menu, Dialog, Toaster, states                      |
-| `src/components/Logo.tsx`   | Animated mark, wordmark, beacon arcs                                                                                    |
-| `src/components/Layout.tsx` | App shell: sidebar, top bar, mobile tab bar                                                                             |
-| `src/components/states.tsx` | Shared loading, error, empty and no-provider states                                                                     |
-| `src/state/store.tsx`       | App state. Currently fed by demo data                                                                                   |
-| `src/data/mock.ts`          | Demo data generator. Replaced by real sources in Phase 6                                                                |
-| `src/lib.ts`                | Status derivation, formatting, export helpers (unit tested)                                                             |
-| `src/pages/`                | Screens. Dashboard, Tracking history, Email details and Notifications are ported; the rest show a "not built yet" state |
+| Path                        | Purpose                                                                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.css`             | Design tokens (colour, radius, shadow, motion) for light and dark                                                                 |
+| `src/components/ui.tsx`     | Reusable controls: Button, Panel, StatusBadge, Switch, Select, Tabs, Menu, Dialog, Toaster, states                                |
+| `src/components/Logo.tsx`   | Animated mark, wordmark, beacon arcs                                                                                              |
+| `src/components/Layout.tsx` | App shell: sidebar, top bar, mobile tab bar                                                                                       |
+| `src/components/states.tsx` | Shared loading, error, empty and no-provider states                                                                               |
+| `src/state/store.tsx`       | App state. Currently fed by demo data                                                                                             |
+| `src/data/mock.ts`          | Demo data generator. Replaced by real sources in Phase 6                                                                          |
+| `src/lib.ts`                | Status derivation, formatting, export helpers (unit tested)                                                                       |
+| `src/pages/`                | Screens. Dashboard, Tracking history, Email details, Notifications and Settings are ported; the rest show a "not built yet" state |
 
 Colour is applied through semantic tokens (`bg-surface`, `text-muted`,
 `bg-primary`) that switch with the theme, so components do not use `dark:`

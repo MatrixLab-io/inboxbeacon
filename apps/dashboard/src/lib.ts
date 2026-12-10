@@ -195,6 +195,19 @@ export function timeline(e: TrackedEmail): TimelineEntry[] {
   return entries
 }
 
+/* ---------- Settings ---------- */
+/** Browser extension local storage allowance used for the usage meter. */
+export const STORAGE_QUOTA_BYTES = 10 * 1024 * 1024
+
+/** Size of the tracking history as it would be stored, in bytes. */
+export const historyBytes = (emails: TrackedEmail[]): number => new TextEncoder().encode(JSON.stringify(emails)).length
+
+export function fmtBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')} MB`
+}
+
 /* ---------- Notifications ---------- */
 export function noticeTitle(n: Pick<Notice, 'kind' | 'recipientName'>): string {
   const what = n.kind === 'detected' ? 'Detected open' : 'Possible automated open'

@@ -3,7 +3,9 @@ import {
   DAY,
   detectedOpens,
   firstOpen,
+  fmtBytes,
   fmtDuration,
+  historyBytes,
   fmtRel,
   HOUR,
   lastOpen,
@@ -170,6 +172,20 @@ describe('timeline', () => {
     const t = timeline(email({ recipients: two, sendMode: 'shared', events: [at(3_000, 'detected', null)] }))
     expect(t[0].text).toBe('Sent from Zoho Mail as one copy shared by 2 recipients.')
     expect(t[1].title).toBe('Detected open')
+  })
+})
+
+describe('storage usage', () => {
+  it('formats sizes in the nearest sensible unit', () => {
+    expect(fmtBytes(512)).toBe('512 B')
+    expect(fmtBytes(84 * 1024)).toBe('84 KB')
+    expect(fmtBytes(2.5 * 1024 * 1024)).toBe('2.5 MB')
+    expect(fmtBytes(10 * 1024 * 1024)).toBe('10 MB')
+  })
+
+  it('measures history as stored and grows with it', () => {
+    expect(historyBytes([])).toBe(2)
+    expect(historyBytes([email(), email()])).toBeGreaterThan(historyBytes([email()]))
   })
 })
 
