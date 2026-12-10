@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Inbox, Plug } from 'lucide-react'
 import { useStore } from '../state/store'
-import type { TrackedEmail } from '../types'
-import { Button, EmptyState, ErrorState, Panel, Skeleton } from './ui'
+import type { TrackedEmail } from '@inboxbeacon/ui'
+import { Button, EmptyState, ErrorState, Panel, Skeleton } from '@inboxbeacon/ui'
 
 export function useConnectProvider() {
   const { connectProvider, toast } = useStore()

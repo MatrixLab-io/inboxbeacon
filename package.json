@@ -5,7 +5,8 @@
   "description": "Open-source email tracking and intelligence for your inbox.",
   "license": "MIT",
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "dev": "npm run dev -w @inboxbeacon/dashboard",

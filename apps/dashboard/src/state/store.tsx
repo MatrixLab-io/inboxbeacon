@@ -1,12 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { buildDemo, DEFAULT_SETTINGS } from '../data/mock'
-import type { Notice, Scenario, Settings, ThemePref, TrackedEmail } from '../types'
-
-export interface Toast {
-  id: number
-  title?: string
-  message: string
-}
+import type { Notice, Scenario, Settings, ThemePref, Toast, TrackedEmail } from '@inboxbeacon/ui'
 
 interface View {
   state: 'ready' | 'loading' | 'error'

@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { BellRing, ChevronRight, Database, Plug, ShieldCheck, SlidersHorizontal } from 'lucide-react'
-import { Arcs } from '../components/Logo'
+import { Arcs } from '@inboxbeacon/ui'
 import { Gate } from '../components/states'
-import { cx, Panel, StatusBadge, StatusIcon } from '../components/ui'
-import { DAY, detectedOpens, fmtDateTime, fmtDay, fmtRel, recipientLabel, startOfDay, statusOf } from '../lib'
+import { cx, Panel, StatusBadge, StatusIcon } from '@inboxbeacon/ui'
+import { DAY, detectedOpens, fmtDateTime, fmtDay, fmtRel, recipientLabel, startOfDay, statusOf } from '@inboxbeacon/ui'
 import { useStore } from '../state/store'
-import type { TrackedEmail } from '../types'
+import type { TrackedEmail } from '@inboxbeacon/ui'
 
 type Range = 7 | 14 | 30
 const RANGES: Range[] = [7, 14, 30]

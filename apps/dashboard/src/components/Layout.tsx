@@ -1,10 +1,11 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Bell, Check, Coffee, FlaskConical, History, LayoutDashboard, Monitor, Moon, PanelTopOpen, Settings, Sun } from 'lucide-react'
-import { fmtRel, supportUrl } from '../lib'
+import { fmtRel } from '@inboxbeacon/ui'
+import { supportUrl } from '../env'
 import { useStore } from '../state/store'
-import type { Scenario, ThemePref } from '../types'
-import { Arcs, Logo } from './Logo'
-import { cx, IconButton, Menu, MenuItem, StatusIcon, Toaster } from './ui'
+import type { Scenario, ThemePref } from '@inboxbeacon/ui'
+import { Arcs, Logo } from '@inboxbeacon/ui'
+import { cx, IconButton, Menu, MenuItem, StatusIcon, Toaster } from '@inboxbeacon/ui'
 
 const NAV = [
   { to: '/', label: 'Dashboard', short: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -191,7 +192,7 @@ function ThemeMenu() {
 
 export function Layout() {
   const { pathname } = useLocation()
-  const { view, unread } = useStore()
+  const { view, unread, toasts, dismissToast } = useStore()
   const support = supportUrl()
 
   return (
@@ -288,7 +289,7 @@ export function Layout() {
         ))}
       </nav>
 
-      <Toaster />
+      <Toaster toasts={toasts} onDismiss={dismissToast} />
     </div>
   )
 }

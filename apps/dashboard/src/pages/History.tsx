@@ -2,10 +2,21 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Download, Search, SearchX, Trash2, X } from 'lucide-react'
 import { Gate } from '../components/states'
-import { Button, ConfirmDialog, cx, EmptyState, Menu, MenuItem, Panel, Select, Skeleton, StatusBadge } from '../components/ui'
-import { DAY, detectedOpens, download, firstOpen, fmtDateTime, lastOpen, recipientLabel, STATUS_LABEL, statusOf, toCsv } from '../lib'
+import { Button, ConfirmDialog, cx, EmptyState, Menu, MenuItem, Panel, Select, Skeleton, StatusBadge } from '@inboxbeacon/ui'
+import {
+  DAY,
+  detectedOpens,
+  download,
+  firstOpen,
+  fmtDateTime,
+  lastOpen,
+  recipientLabel,
+  STATUS_LABEL,
+  statusOf,
+  toCsv,
+} from '@inboxbeacon/ui'
 import { useStore } from '../state/store'
-import type { TrackedEmail, TrackingStatus } from '../types'
+import type { TrackedEmail, TrackingStatus } from '@inboxbeacon/ui'
 
 type SortKey = 'subject' | 'recipient' | 'sent' | 'status' | 'first' | 'last' | 'opens'
 type RangeKey = 'all' | '7' | '30' | 'custom'

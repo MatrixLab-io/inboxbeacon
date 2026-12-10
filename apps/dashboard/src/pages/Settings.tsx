@@ -2,9 +2,10 @@ import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Bell, Bot, Coffee, Database, Download, Inbox, MailOpen, Plug, ShieldCheck, Star, Trash2, type LucideIcon } from 'lucide-react'
 import { useConnectProvider } from '../components/states'
-import { Button, Callout, ConfirmDialog, cx, Select, SettingRow, Switch } from '../components/ui'
+import { Button, Callout, ConfirmDialog, cx, Select, SettingRow, Switch } from '@inboxbeacon/ui'
 import { DEMO_SENDER } from '../data/mock'
-import { download, fmtBytes, historyBytes, REPO_URL, STORAGE_QUOTA_BYTES, supportUrl, toCsv } from '../lib'
+import { download, fmtBytes, historyBytes, REPO_URL, STORAGE_QUOTA_BYTES, toCsv } from '@inboxbeacon/ui'
+import { supportUrl } from '../env'
 import { useStore } from '../state/store'
 
 const TABS = [

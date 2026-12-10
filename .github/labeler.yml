@@ -1,6 +1,6 @@
 'area: dashboard':
   - changed-files:
-      - any-glob-to-any-file: 'apps/dashboard/**'
+      - any-glob-to-any-file: ['apps/dashboard/**', 'packages/ui/**']
 'area: extension':
   - changed-files:
       - any-glob-to-any-file: 'apps/extension/**'

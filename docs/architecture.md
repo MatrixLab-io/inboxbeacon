@@ -19,30 +19,27 @@ apps/
   dashboard/     React + TypeScript + Vite + Tailwind CSS   (exists)
   extension/     Chrome Manifest V3 extension               (planned)
   worker/        Cloudflare Worker + D1 migrations          (complete, not deployed)
-packages/        Shared code, added when a second app needs it (planned)
-  types/           Shared TypeScript types
-  tracking-core/   Tokens, event classification, dedupe
-  provider-core/   Provider adapter interface, Zoho adapter
+packages/
+  ui/            Design tokens, components, types, helpers   (exists)
 assets/          Brand SVGs and extension icons
 docs/            Architecture, workflow, screenshots
 ```
 
-npm workspaces are used (`apps/*`). Shared packages are not created until
-there is a second consumer, to avoid empty packages.
+npm workspaces are used (`apps/*`, `packages/*`). `@inboxbeacon/ui` is
+consumed as TypeScript source, with no build step of its own. A shared
+package is added only when a second app needs the code.
 
 ## Dashboard
 
-| Path                        | Purpose                                                                                                                           |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `src/index.css`             | Design tokens (colour, radius, shadow, motion) for light and dark                                                                 |
-| `src/components/ui.tsx`     | Reusable controls: Button, Panel, StatusBadge, Switch, Select, Tabs, Menu, Dialog, Toaster, states                                |
-| `src/components/Logo.tsx`   | Animated mark, wordmark, beacon arcs                                                                                              |
-| `src/components/Layout.tsx` | App shell: sidebar, top bar, mobile tab bar                                                                                       |
-| `src/components/states.tsx` | Shared loading, error, empty and no-provider states                                                                               |
-| `src/state/store.tsx`       | App state. Currently fed by demo data                                                                                             |
-| `src/data/mock.ts`          | Demo data generator. Replaced by real sources in Phase 6                                                                          |
-| `src/lib.ts`                | Status derivation, formatting, export helpers (unit tested)                                                                       |
-| `src/pages/`                | Screens. Dashboard, Tracking history, Email details, Notifications and Settings are ported; the rest show a "not built yet" state |
+| Path                         | Purpose                                                                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@inboxbeacon/ui/tokens.css` | Design tokens (colour, radius, shadow, motion) for light and dark                                                                                                              |
+| `@inboxbeacon/ui`            | Shared package: controls (Button, Panel, StatusBadge, Switch, Select, Tabs, Menu, Dialog, Toaster, states), logo, types, and unit-tested status, formatting and export helpers |
+| `src/components/Layout.tsx`  | App shell: sidebar, top bar, mobile tab bar                                                                                                                                    |
+| `src/components/states.tsx`  | Shared loading, error, empty and no-provider states                                                                                                                            |
+| `src/state/store.tsx`        | App state. Currently fed by demo data                                                                                                                                          |
+| `src/data/mock.ts`           | Demo data generator. Replaced by real sources in Phase 6                                                                                                                       |
+| `src/pages/`                 | Screens. Dashboard, Tracking history, Email details, Notifications and Settings are ported; the rest show a "not built yet" state                                              |
 
 Colour is applied through semantic tokens (`bg-surface`, `text-muted`,
 `bg-primary`) that switch with the theme, so components do not use `dark:`

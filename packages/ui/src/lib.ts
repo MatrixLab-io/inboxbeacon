@@ -13,12 +13,6 @@ export const STATUS_LABEL: Record<TrackingStatus, string> = {
 
 export const REPO_URL = 'https://github.com/MatrixLab-io/inboxbeacon'
 
-/** Returns the configured support URL, or null when unset or not https. */
-export function supportUrl(): string | null {
-  const raw = import.meta.env.VITE_BUY_ME_A_COFFEE_URL?.trim()
-  return raw && raw.startsWith('https://') ? raw : null
-}
-
 export const detectedOpens = (e: TrackedEmail): TrackEvent[] => e.events.filter((v) => v.kind === 'detected')
 
 export function statusOf(e: TrackedEmail): TrackingStatus {
