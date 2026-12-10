@@ -1,10 +1,11 @@
 ---
+import CoffeeCard from '../components/CoffeeCard.astro'
 import ServerPanel from '../components/ServerPanel.astro'
 import StatusDemo from '../components/StatusDemo.astro'
 import Base from '../layouts/Base.astro'
 import { providerCubes } from '../lib/cubes'
 import { heroEnvelope } from '../lib/hero'
-import { GITHUB_URL, INSTALL_URL } from '../lib/site'
+import { COFFEE_URL, GITHUB_URL, INSTALL_URL } from '../lib/site'
 import { chrome, COLORS, githubTile, glowIcon, icon, STATUS, type IconName } from '../lib/svg'
 
 const features: [IconName, string, string][] = [
@@ -105,6 +106,8 @@ const clone = 'git clone https://github.com/MatrixLab-io/inboxbeacon'
         <a href={GITHUB_URL} class="btn b-line"><Fragment set:html={githubTile(24)} />Source on GitHub</a>
       </div>
     </section>
+
+    {COFFEE_URL && <CoffeeCard href={COFFEE_URL} />}
 
     <section class="w sec rule center" style="position: relative; gap: 28px; padding-bottom: 140px">
       <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(40% 60% at 50% 60%, rgba(255,197,61,0.12), transparent 70%); pointer-events: none"></div>
