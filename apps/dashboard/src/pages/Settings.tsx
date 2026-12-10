@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router'
 import { Bell, Bot, Coffee, Database, Download, Inbox, MailOpen, Plug, ShieldCheck, Star, Trash2, type LucideIcon } from 'lucide-react'
 import { useConnectProvider } from '../components/states'
 import { Button, Callout, ConfirmDialog, cx, Select, SettingRow, Switch } from '@inboxbeacon/ui'
-import { DEMO_SENDER } from '../data/mock'
 import { download, fmtBytes, historyBytes, REPO_URL, STORAGE_QUOTA_BYTES, toCsv } from '@inboxbeacon/ui'
 import { supportUrl } from '../env'
 import { useStore } from '../state/store'
@@ -129,7 +128,7 @@ const ProviderIcon = () => (
 
 /* ---------- Sections ---------- */
 function Provider() {
-  const { view, updateSettings, toast } = useStore()
+  const { view, account, updateSettings, toast } = useStore()
   const connect = useConnectProvider()
   const [confirming, setConfirming] = useState(false)
 
@@ -141,9 +140,13 @@ function Provider() {
             icon={<ProviderIcon />}
             name="Zoho Mail"
             text={
-              <>
-                Connected as <span className="font-mono text-xs">{DEMO_SENDER.email}</span>
-              </>
+              account ? (
+                <>
+                  Connected as <span className="font-mono text-xs">{account.email}</span>
+                </>
+              ) : (
+                'Connected. Your address shows here after your first tracked email.'
+              )
             }
           >
             <Button onClick={() => setConfirming(true)}>Disconnect</Button>

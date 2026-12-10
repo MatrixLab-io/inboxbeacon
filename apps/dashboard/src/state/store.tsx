@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { buildDemo, DEFAULT_SETTINGS } from '../data/mock'
-import type { Notice, Scenario, Settings, ThemePref, Toast, TrackedEmail } from '@inboxbeacon/ui'
+import type { Notice, Person, Scenario, Settings, ThemePref, Toast, TrackedEmail } from '@inboxbeacon/ui'
+import { demoSource, type DataSource } from './source'
 
 interface View {
   state: 'ready' | 'loading' | 'error'
@@ -10,6 +11,9 @@ interface View {
 
 interface Store {
   view: View
+  /** True with generated sample data: the demo controls are shown. */
+  demo: boolean
+  account: Person | null
   notices: Notice[]
   unread: number
   settings: Settings
@@ -41,15 +45,70 @@ export function useStore(): Store {
   return s
 }
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const demo = useMemo(() => buildDemo(Date.now()), [])
-  const [emails, setEmails] = useState(demo.emails)
-  const [notices, setNotices] = useState(demo.notices)
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS)
+export function StoreProvider({ children, source: given }: { children: ReactNode; source?: DataSource }) {
+  const source = useMemo(() => given ?? demoSource(), [given])
+  const [emails, setEmailsState] = useState<TrackedEmail[]>([])
+  const [notices, setNoticesState] = useState<Notice[]>([])
+  const [settings, setSettingsState] = useState<Settings>(DEFAULT_SETTINGS)
+  const [account, setAccount] = useState<Person | null>(null)
+  const [load, setLoad] = useState<'loading' | 'ready' | 'error'>('loading')
   const [scenario, setScenario] = useState<Scenario>('normal')
   const [theme, setThemeState] = useState<ThemePref>(() => (localStorage.getItem('ib-theme') as ThemePref) || 'system')
   const [toasts, setToasts] = useState<Toast[]>([])
   const nextToast = useRef(1)
+
+  const reload = useCallback(async () => {
+    try {
+      const snapshot = await source.load()
+      setEmailsState(snapshot.emails)
+      setNoticesState(snapshot.notices)
+      setSettingsState(snapshot.settings)
+      setAccount(snapshot.account)
+      setLoad('ready')
+    } catch {
+      setLoad('error')
+    }
+  }, [source])
+
+  useEffect(() => {
+    void reload()
+    return source.subscribe?.(() => void reload())
+  }, [source, reload])
+
+  // Changes apply on screen at once and are then saved; a failed save reloads the saved data.
+  const persist = useCallback(
+    (patch: Parameters<DataSource['save']>[0]) => {
+      source.save(patch).catch(() => void reload())
+    },
+    [source, reload],
+  )
+  const setEmails = useCallback(
+    (next: (list: TrackedEmail[]) => TrackedEmail[]) =>
+      setEmailsState((list) => {
+        const value = next(list)
+        persist({ emails: value })
+        return value
+      }),
+    [persist],
+  )
+  const setNotices = useCallback(
+    (next: (list: Notice[]) => Notice[]) =>
+      setNoticesState((list) => {
+        const value = next(list)
+        persist({ notices: value })
+        return value
+      }),
+    [persist],
+  )
+  const setSettings = useCallback(
+    (next: (s: Settings) => Settings) =>
+      setSettingsState((s) => {
+        const value = next(s)
+        persist({ settings: value })
+        return value
+      }),
+    [persist],
+  )
 
   useEffect(() => {
     const mq = matchMedia('(prefers-color-scheme: dark)')
@@ -77,13 +136,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const store = useMemo<Store>(() => {
     const hidden = scenario === 'empty' || scenario === 'no-provider'
     const view: View = {
-      state: scenario === 'loading' ? 'loading' : scenario === 'error' ? 'error' : 'ready',
+      state: scenario === 'loading' || load === 'loading' ? 'loading' : scenario === 'error' || load === 'error' ? 'error' : 'ready',
       emails: hidden ? [] : emails,
       providerConnected: settings.providerConnected && scenario !== 'no-provider',
     }
     const visibleNotices = hidden ? [] : notices
     return {
       view,
+      demo: source.kind === 'demo',
+      account,
       notices: visibleNotices,
       unread: visibleNotices.filter((n) => !n.read).length,
       settings,
@@ -92,30 +153,45 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toasts,
       setScenario,
       retry: () => {
+        if (load === 'error') {
+          setLoad('loading')
+          void reload()
+          return
+        }
         setScenario('loading')
         window.setTimeout(() => setScenario('normal'), 900)
       },
       setTheme,
       updateSettings: (patch) => setSettings((s) => ({ ...s, ...patch })),
       connectProvider: () => {
-        setSettings((s) => ({ ...s, providerConnected: true }))
+        void source.connectProvider()
+        if (source.kind === 'demo') setSettings((s) => ({ ...s, providerConnected: true }))
         if (scenario === 'no-provider') setScenario('normal')
       },
       deleteEmails: (ids) => {
         const drop = new Set(ids)
+        void source.remove(emails.filter((e) => drop.has(e.id))).catch(() => {})
         setEmails((list) => list.filter((e) => !drop.has(e.id)))
         setNotices((list) => list.filter((n) => !drop.has(n.emailId)))
       },
-      revokeEmail: (id) => setEmails((list) => list.map((e) => (e.id === id ? { ...e, revoked: true } : e))),
-      revokeAll: () => setEmails((list) => list.map((e) => ({ ...e, revoked: true }))),
+      revokeEmail: (id) => {
+        void source.revoke(emails.filter((e) => e.id === id)).catch(() => {})
+        setEmails((list) => list.map((e) => (e.id === id ? { ...e, revoked: true } : e)))
+      },
+      revokeAll: () => {
+        void source.revoke(emails.filter((e) => !e.revoked)).catch(() => {})
+        setEmails((list) => list.map((e) => ({ ...e, revoked: true })))
+      },
       clearHistory: () => {
-        setEmails([])
-        setNotices([])
+        void source.remove(emails).catch(() => {})
+        setEmails(() => [])
+        setNotices(() => [])
       },
       restoreDemo: () => {
+        if (source.kind !== 'demo') return
         const fresh = buildDemo(Date.now())
-        setEmails(fresh.emails)
-        setNotices(fresh.notices)
+        setEmails(() => fresh.emails)
+        setNotices(() => fresh.notices)
         setScenario('normal')
       },
       setNoticeRead: (id, read) => setNotices((list) => list.map((n) => (n.id === id ? { ...n, read } : n))),
@@ -124,7 +200,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toast,
       dismissToast,
     }
-  }, [emails, notices, settings, scenario, theme, toasts, setTheme, toast, dismissToast])
+  }, [
+    emails,
+    notices,
+    settings,
+    account,
+    load,
+    source,
+    reload,
+    setEmails,
+    setNotices,
+    setSettings,
+    scenario,
+    theme,
+    toasts,
+    setTheme,
+    toast,
+    dismissToast,
+  ])
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>
 }
