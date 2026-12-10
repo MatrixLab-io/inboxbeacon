@@ -1,0 +1,28 @@
+---
+// "Keep the beacon lit": an optional way to support the project. Rendered only when COFFEE_URL is set.
+import { coffeeCup } from '../lib/cup'
+import { icon } from '../lib/svg'
+
+interface Props {
+  href: string
+}
+const { href } = Astro.props
+---
+
+<section class="w sec rule" aria-labelledby="coffee-title">
+  <div class="coffeecard stack">
+    <div style="flex: 0 0 300px; display: grid; place-items: center"><Fragment set:html={coffeeCup()} /></div>
+    <div class="col" style="flex: 1 1 360px; gap: 18px; align-items: flex-start">
+      <h2 id="coffee-title" class="h2">Keep the beacon lit.</h2>
+      <p class="lede" style="margin: 0; max-width: 42ch; color: var(--muted)">
+        InboxBeacon is free and open source, built and maintained in spare hours. If it saves you a follow-up email, a coffee helps keep it going.
+      </p>
+      <a href={href} class="btn b-coffee" style="margin-top: 6px" target="_blank" rel="noopener noreferrer">
+        <Fragment set:html={icon('coffee', 20)} />Buy me a coffee<span class="sr-only"> (opens in a new tab)</span>
+      </a>
+      <p style="display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--subtle)">
+        <span style="display: inline-flex; color: var(--green)"><Fragment set:html={icon('check', 15)} /></span>Optional. Every feature stays free.
+      </p>
+    </div>
+  </div>
+</section>

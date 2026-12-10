@@ -26,9 +26,10 @@ npm run dev -w @inboxbeacon/website
 
 ## Settings
 
-| Variable                  | Meaning                                                                                                                                |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `PUBLIC_CHROME_STORE_URL` | The Chrome Web Store listing. "Add to Chrome" opens it once set; until then it opens the install guide. Only store links are accepted. |
+| Variable                     | Meaning                                                                                                                                      |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_CHROME_STORE_URL`    | The Chrome Web Store listing. "Add to Chrome" opens it once set; until then it opens the install guide. Only store links are accepted.       |
+| `PUBLIC_BUY_ME_A_COFFEE_URL` | The maintainer's Buy Me a Coffee page (`https://buymeacoffee.com/<name>`). Unset hides the coffee card on the home page and its footer link. |
 
 `public/_headers` sets security headers, including a Content-Security-Policy, when the site is served by Cloudflare
 Pages.

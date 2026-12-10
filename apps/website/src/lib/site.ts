@@ -20,3 +20,14 @@ export function installHref(storeUrl: string | undefined): string {
 }
 
 export const INSTALL_URL = installHref(import.meta.env.PUBLIC_CHROME_STORE_URL)
+
+/**
+ * The maintainer's Buy Me a Coffee page, from PUBLIC_BUY_ME_A_COFFEE_URL at build time.
+ * Null when unset or not a buymeacoffee.com page: the coffee card and footer link are then not shown.
+ */
+export function coffeeHref(url: string | undefined): string | null {
+  const value = url?.trim()
+  return value && /^https:\/\/(www\.)?buymeacoffee\.com\/[A-Za-z0-9_.-]+\/?$/.test(value) ? value : null
+}
+
+export const COFFEE_URL = coffeeHref(import.meta.env.PUBLIC_BUY_ME_A_COFFEE_URL)
