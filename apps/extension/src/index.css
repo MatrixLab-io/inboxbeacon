@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+@import '@inboxbeacon/ui/tokens.css';
+
+/* Tailwind does not scan packages on its own. */
+@source '../../../packages/ui/src';
+
+/* Chrome sizes the popup window from the document. */
+html,
+body {
+  width: 380px;
+  height: 560px;
+  margin: 0;
+  overflow: hidden;
+}

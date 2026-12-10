@@ -17,7 +17,7 @@ visual reference. Only the dashboard foundation exists in code so far.
 ```text
 apps/
   dashboard/     React + TypeScript + Vite + Tailwind CSS   (exists)
-  extension/     Chrome Manifest V3 extension               (planned)
+  extension/     Chrome Manifest V3 extension               (scaffold: popup, storage, server client)
   worker/        Cloudflare Worker + D1 migrations          (complete, not deployed)
 packages/
   ui/            Design tokens, components, types, helpers   (exists)

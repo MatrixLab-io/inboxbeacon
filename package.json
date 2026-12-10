@@ -10,7 +10,7 @@
   ],
   "scripts": {
     "dev": "npm run dev -w @inboxbeacon/dashboard",
-    "build": "npm run build -w @inboxbeacon/dashboard",
+    "build": "npm run build --workspaces --if-present",
     "preview": "npm run preview -w @inboxbeacon/dashboard",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
