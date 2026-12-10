@@ -5,6 +5,7 @@ import {
   firstOpen,
   fmtBytes,
   fmtDuration,
+  fmtElapsed,
   historyBytes,
   fmtRel,
   HOUR,
@@ -104,6 +105,16 @@ describe('toCsv', () => {
   })
 })
 
+describe('fmtElapsed', () => {
+  it('uses at most two units', () => {
+    expect(fmtElapsed(8_000)).toBe('8 seconds')
+    expect(fmtElapsed(38 * MIN + 20_000)).toBe('38 minutes')
+    expect(fmtElapsed(5 * HOUR + 16 * MIN)).toBe('5 hours 16 minutes')
+    expect(fmtElapsed(HOUR)).toBe('1 hour')
+    expect(fmtElapsed(DAY + 7 * HOUR + 5 * MIN)).toBe('1 day 7 hours')
+  })
+})
+
 describe('fmtDuration', () => {
   it('uses the largest whole unit', () => {
     expect(fmtDuration(20_000)).toBe('less than a minute')
@@ -160,18 +171,34 @@ describe('timeline', () => {
     })
     const t = timeline(e)
     expect(t.map((x) => x.kind)).toEqual(['sent', 'automated', 'detected', 'detected', 'detected'])
-    expect(t[0].text).toBe('Sent from Zoho Mail as a separate copy for each of 2 recipients.')
+    expect(t[0].text).toBe('Sent from Zoho Mail as a separate copy for each of 2 recipients, each with its own tracking image.')
+    expect(t[0].counted).toBe('Not an open')
     expect(t[1].title).toBe('Possible automated open, Jonas Weber’s copy')
     expect(t[1].text).toBe('Mail security scanner. Not counted as a detected open.')
-    expect(t[2].text).toBe('First detected open.')
-    expect(t[3].text).toBe('First detected open of this recipient’s copy.')
-    expect(t[4].text).toBe('Most recent detected open.')
+    expect(t[1].recipient?.id).toBe('r2')
+    expect(t[1].counted).toBe('Not counted as a detected open')
+    expect(t[2].text).toBe('First detected open. The tracking image in Priya Nair’s copy was requested.')
+    expect(t[3].text).toBe('First detected open of this recipient’s copy. The tracking image in Jonas Weber’s copy was requested.')
+    expect(t[4].text).toBe('Most recent detected open. The tracking image in Priya Nair’s copy was requested again.')
+  })
+
+  it('counts each detected open per recipient', () => {
+    const e = email({ recipients: two, events: [at(3_000, 'detected', 'r1'), at(4_000, 'detected', 'r2'), at(5_000, 'detected', 'r1')] })
+    expect(timeline(e).map((x) => x.counted)).toEqual([
+      'Not an open',
+      'Detected open, 1 of 2 for Priya Nair',
+      'Detected open, 1 of 1 for Jonas Weber',
+      'Detected open, 2 of 2 for Priya Nair',
+    ])
   })
 
   it('names no recipient for a shared copy', () => {
     const t = timeline(email({ recipients: two, sendMode: 'shared', events: [at(3_000, 'detected', null)] }))
     expect(t[0].text).toBe('Sent from Zoho Mail as one copy shared by 2 recipients.')
     expect(t[1].title).toBe('Detected open')
+    expect(t[1].recipient).toBeNull()
+    expect(t[1].counted).toBe('Detected open, 1 of 1')
+    expect(t[1].text).toBe('First detected open. The tracking image was requested.')
   })
 })
 
