@@ -2,13 +2,37 @@
 
 A Chrome Manifest V3 extension.
 
-Status: early. The popup, local storage, the tracking server client and
-Zoho Mail detection are in place. It does not track email yet: adding the
-tracking image when you send, fetching events and browser notifications are
-not built.
+Status: early. It detects Zoho Mail and tracks emails you send from Zoho
+Mail's compose window. Fetching events and browser notifications are not
+built yet, so the popup does not show opens.
 
 The extension marks Zoho Mail as connected the first time it sees your
 mailbox open in a tab. It uses no Zoho API.
+
+## How sending is tracked
+
+A "Tracking on" control appears next to Send in Zoho Mail's compose window.
+It follows the "Track new emails" preference and can be turned off for a
+single email.
+
+When you press Send with tracking on, the extension adds a 1x1 image to the
+end of the message, and not before, so drafts do not carry it. Once the
+compose window closes, the email is saved to history in this browser and its
+token is registered with the tracking server by hash. Subject, sender and
+recipients are not sent anywhere.
+
+Known limits:
+
+- Zoho Mail does not document its page structure. If Zoho changes it, the
+  control disappears and emails are sent untracked rather than broken.
+- One image per message: with several recipients an open cannot be attributed.
+- "Send Later" is not tracked.
+- Plain text messages cannot carry an image and are saved as "Tracking
+  unavailable".
+- If the compose window stays open for more than 20 seconds after Send (for
+  example while a confirmation is showing), the image is removed and the
+  email goes out untracked and unrecorded.
+- Replies, forwards and the pop-out compose window have not been verified.
 
 ## What it stores and where
 
@@ -19,12 +43,12 @@ the first time when an email is tracked, not on install.
 
 ## Permissions
 
-| Permission                                                      | Why                                                                                                                |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `storage`                                                       | Keep history and preferences in this browser                                                                       |
-| Host access to the tracking server                              | Register tokens and read events from the background                                                                |
-| Content script on Zoho Mail (`mail.zoho.*/zm/`)                 | Notice that a signed-in mailbox is open. Reads nothing else                                                        |
-| `declarativeNetRequestWithHostAccess`, host access to Zoho Mail | Stop this browser requesting your own tracking images inside Zoho Mail, so your own views are not counted as opens |
+| Permission                                                      | Why                                                                                                                                                                                                        |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storage`                                                       | Keep history and preferences in this browser                                                                                                                                                               |
+| Host access to the tracking server                              | Register tokens and read events from the background                                                                                                                                                        |
+| Content script on Zoho Mail (`mail.zoho.*/zm/`)                 | Notice that a signed-in mailbox is open, show the tracking control and add the tracking image in the compose window. Reads the compose window only: sender, recipients and subject of the email being sent |
+| `declarativeNetRequestWithHostAccess`, host access to Zoho Mail | Stop this browser requesting your own tracking images inside Zoho Mail, so your own views are not counted as opens                                                                                         |
 
 Chrome describes the Zoho Mail access as "read and change your data" on
 those sites. No access to other sites, tabs or browsing history is requested.
