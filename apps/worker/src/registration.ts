@@ -34,7 +34,7 @@ export type RegisterResult = { ok: true; registered: number; expiresAt: number }
  * the server does not see a token until its image is requested.
  */
 export async function registerTokens(store: Store, installationId: string, body: unknown, now: number): Promise<RegisterResult> {
-  if (typeof body !== 'object' || body === null) return { ok: false, error: 'Body must be a JSON object.' }
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return { ok: false, error: 'Body must be a JSON object.' }
   const { tokenHashes, expiresInDays } = body as { tokenHashes?: unknown; expiresInDays?: unknown }
 
   if (!Array.isArray(tokenHashes) || tokenHashes.length === 0) return { ok: false, error: 'tokenHashes must be a non-empty array.' }
@@ -47,4 +47,24 @@ export async function registerTokens(store: Store, installationId: string, body:
   const expiresAt = now + (expiresInDays as number) * DAY
   const registered = await store.addTokens(installationId, [...new Set(tokenHashes)], now, expiresAt)
   return { ok: true, registered, expiresAt }
+}
+
+export type Selection = { ok: true; tokenHashes: string[] | null } | { ok: false; error: string }
+
+/**
+ * Reads which tokens a revoke or delete request is about: a list of hashes,
+ * or `{ "all": true }` for every token of the installation. Never both.
+ */
+export function parseSelection(body: unknown): Selection {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return { ok: false, error: 'Body must be a JSON object.' }
+  const { tokenHashes, all } = body as { tokenHashes?: unknown; all?: unknown }
+
+  if (all !== undefined) {
+    if (all !== true || tokenHashes !== undefined) return { ok: false, error: 'Send either "all": true or tokenHashes, not both.' }
+    return { ok: true, tokenHashes: null }
+  }
+  if (!Array.isArray(tokenHashes) || tokenHashes.length === 0) return { ok: false, error: 'tokenHashes must be a non-empty array.' }
+  if (tokenHashes.length > MAX_TOKENS_PER_REQUEST) return { ok: false, error: `At most ${MAX_TOKENS_PER_REQUEST} tokens per request.` }
+  if (!tokenHashes.every(isHash)) return { ok: false, error: 'Each token hash must be 64 lowercase hex characters.' }
+  return { ok: true, tokenHashes: [...new Set(tokenHashes)] }
 }

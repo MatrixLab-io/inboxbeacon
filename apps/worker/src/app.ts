@@ -1,5 +1,5 @@
 import { MAX_EVENTS_PER_PAGE, parsePage, readEvents } from './events'
-import { authenticate, createInstallation, registerTokens } from './registration'
+import { authenticate, createInstallation, parseSelection, registerTokens } from './registration'
 import type { Store } from './store'
 import { recordOpen } from './tracking'
 
@@ -89,6 +89,19 @@ export async function handle(request: Request, store: Store, ctx: Context): Prom
     if (body === undefined) return fail(400, 'Body must be JSON of at most 16 KB.')
     const result = await registerTokens(store, installationId, body, ctx.now)
     return result.ok ? json(200, { registered: result.registered, expiresAt: result.expiresAt }) : fail(400, result.error)
+  }
+
+  if (pathname === '/v1/tokens/revoke' || pathname === '/v1/tokens/delete') {
+    if (method !== 'POST') return fail(405, 'Use POST.', { allow: 'POST' })
+    const installationId = await authenticate(store, request.headers.get('authorization'))
+    if (!installationId) return fail(401, 'Missing or invalid credential.', { 'www-authenticate': 'Bearer' })
+    const body = await readJson(request)
+    if (body === undefined) return fail(400, 'Body must be JSON of at most 16 KB.')
+    const selection = parseSelection(body)
+    if (!selection.ok) return fail(400, selection.error)
+    return pathname.endsWith('/revoke')
+      ? json(200, { revoked: await store.revokeTokens(installationId, selection.tokenHashes, ctx.now) })
+      : json(200, { deleted: await store.deleteTokens(installationId, selection.tokenHashes) })
   }
 
   if (pathname === '/v1/events') {
