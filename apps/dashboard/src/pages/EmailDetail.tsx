@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Bot, ChevronLeft, MailOpen, SearchX, Send, Trash2 } from 'lucide-react'
 import { Gate } from '../components/states'
-import { Button, Callout, ConfirmDialog, EmptyState, Panel, Skeleton, StatusBadge } from '../components/ui'
+import { Button, Callout, ConfirmDialog, EmptyState, Panel, Skeleton, StatusBadge } from '@inboxbeacon/ui'
 import {
   automatedOpens,
   detectedOpens,
@@ -20,9 +20,9 @@ import {
   tokenExpiresAt,
   type RecipientActivity,
   type TimelineEntry,
-} from '../lib'
+} from '@inboxbeacon/ui'
 import { useStore } from '../state/store'
-import type { TrackedEmail, TrackingStatus } from '../types'
+import type { TrackedEmail, TrackingStatus } from '@inboxbeacon/ui'
 
 export default function EmailDetail() {
   const { id } = useParams()

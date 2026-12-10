@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Ban, Bot, ChevronDown, Circle, Info, MailOpen, TriangleAlert, X } from 'lucide-react'
-import { STATUS_LABEL } from '../lib'
-import { useStore } from '../state/store'
-import type { TrackingStatus } from '../types'
+import { STATUS_LABEL } from './lib'
+import type { TrackingStatus } from './types'
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ')
 
@@ -428,8 +427,13 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cx('skeleton', className)} />
 }
 
-export function Toaster() {
-  const { toasts, dismissToast } = useStore()
+export interface Toast {
+  id: number
+  title?: string
+  message: string
+}
+
+export function Toaster({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: number) => void }) {
   return (
     <div
       aria-live="polite"
@@ -448,7 +452,7 @@ export function Toaster() {
           <button
             type="button"
             aria-label="Dismiss"
-            onClick={() => dismissToast(t.id)}
+            onClick={() => onDismiss(t.id)}
             className="-m-1 rounded p-1 text-white/60 hover:text-white"
           >
             <X size={14} />

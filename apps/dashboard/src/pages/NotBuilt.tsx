@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { Hammer } from 'lucide-react'
-import { EmptyState, Panel } from '../components/ui'
+import { EmptyState, Panel } from '@inboxbeacon/ui'
 
 /** Placeholder for approved screens that have not been ported from the mockup yet. */
 export default function NotBuilt({ screen }: { screen: string }) {

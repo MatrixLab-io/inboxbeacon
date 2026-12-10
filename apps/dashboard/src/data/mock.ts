@@ -3,8 +3,8 @@
  * Everything in this file is generated for the UI prototype. None of it comes
  * from real tracking, and the names and addresses are fictional (.example).
  */
-import { HOUR, MIN } from '../lib'
-import type { Notice, Person, Recipient, Settings, TrackedEmail, TrackEvent } from '../types'
+import { HOUR, MIN } from '@inboxbeacon/ui'
+import type { Notice, Person, Recipient, Settings, TrackedEmail, TrackEvent } from '@inboxbeacon/ui'
 
 function rng(seed: number) {
   return () => {
