@@ -1,0 +1,45 @@
+---
+import '@fontsource-variable/instrument-sans'
+import '@fontsource-variable/jetbrains-mono'
+import '@fontsource-variable/sora'
+import '../styles/site.css'
+import Footer from '../components/Footer.astro'
+import Navbar from '../components/Navbar.astro'
+
+interface Props {
+  title: string
+  description: string
+  current?: 'docs' | 'privacy' | 'support'
+}
+const { title, description, current } = Astro.props
+const canonical = new URL(Astro.url.pathname, Astro.site)
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#06071A" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="InboxBeacon" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <Navbar current={current} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+<script>
+  import '../scripts/motion'
+</script>
+  </body>
+</html>

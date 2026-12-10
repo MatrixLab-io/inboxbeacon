@@ -1,0 +1,75 @@
+---
+// What the hosted tracking server holds. Left: what it never stores, counted at zero.
+// Right: the only things it stores. Matches apps/worker/README.md.
+import { COLORS, glowIcon, type IconName } from '../lib/svg'
+
+const never: [IconName, string][] = [
+  ['subject', 'Email subjects'],
+  ['at', 'Email addresses'],
+  ['text', 'Message content'],
+  ['globe', 'IP addresses'],
+]
+const kept: [IconName, string, string][] = [
+  ['lock', 'A hash of each tracking token', 'The token itself is never kept.'],
+  ['clock', 'When the image was requested', 'One time for each request.'],
+  ['bot', 'Whether it looked automated', 'For example, a mail security scanner.'],
+]
+const digits = [...'000,000']
+---
+
+<div class="rack">
+  <div style="display: flex; align-items: center; gap: 14px; padding: 18px 28px; border-bottom: 1px solid var(--line)">
+    <Fragment set:html={glowIcon('server', COLORS.accent, 36)} />
+    <div style="flex: 1; min-width: 0">
+      <div style="font-weight: 600">The tracking server</div>
+      <div style="font-size: 13.5px; color: var(--muted)">Everything it holds, counted across every email ever tracked</div>
+    </div>
+  </div>
+  <div class="stack" style="display: flex; gap: 0 48px; padding: 22px 28px 14px">
+    <div style="flex: 1 1 0; min-width: 0">
+      <h3 style="margin: 0; font-size: 17px; font-weight: 700">Never stored</h3>
+      <p style="margin: 4px 0 14px; font-size: 14px; color: var(--muted)">There is no place for these in the database.</p>
+      <ul>
+        {
+          never.map(([ic, label]) => (
+            <li>
+              <Fragment set:html={glowIcon(ic, COLORS.green, 36)} />
+              <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 500">{label}</span>
+              <span class="digits" aria-label="0">
+                {digits.map((ch, k) =>
+                  ch === ',' ? (
+                    <span aria-hidden="true">,</span>
+                  ) : (
+                    <span class:list={['reel', { last: k === digits.length - 1 }]} aria-hidden="true">
+                      <span style={`animation-delay: ${(0.12 * k).toFixed(2)}s`}>
+                        9<br />6<br />3<br />
+                        {ch}
+                      </span>
+                    </span>
+                  ),
+                )}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div style="flex: 1 1 0; min-width: 0">
+      <h3 style="margin: 0; font-size: 17px; font-weight: 700">Stored, and only this</h3>
+      <p style="margin: 4px 0 14px; font-size: 14px; color: var(--muted)">Enough to record that an image was requested.</p>
+      <ul>
+        {
+          kept.map(([ic, label, note]) => (
+            <li style="align-items: flex-start">
+              <Fragment set:html={glowIcon(ic, COLORS.accent, 36)} />
+              <div style="min-width: 0">
+                <div style="font-size: 15px; font-weight: 500">{label}</div>
+                <div style="margin-top: 2px; font-size: 13.5px; color: var(--muted)">{note}</div>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,117 @@
+---
+import { getCollection, render } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import { DOC_ORDER, DOCS_NAV } from '../../lib/docs-nav'
+import { DOCS_SOURCE_URL } from '../../lib/site'
+import { icon } from '../../lib/svg'
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs')
+  return docs.map((entry) => ({ params: { slug: entry.id }, props: { entry } }))
+}
+
+const { entry } = Astro.props
+const { Content, headings } = await render(entry)
+const index = DOC_ORDER.findIndex((d) => d.id === entry.id)
+const here = DOC_ORDER[index]
+const prev = DOC_ORDER[index - 1]
+const next = DOC_ORDER[index + 1]
+const toc = headings.filter((h) => h.depth === 2)
+---
+
+<Base title={`${entry.data.title} · InboxBeacon docs`} description={entry.data.description} current="docs">
+  <div class="w" style="display: flex; gap: 48px; align-items: flex-start; padding-top: 32px; padding-bottom: 96px">
+    <nav aria-label="Docs" class="side" style="position: sticky; top: 96px; flex: 0 0 236px; display: flex; flex-direction: column; gap: 22px">
+      {
+        DOCS_NAV.map((g) => (
+          <div>
+            <div style="padding: 0 12px 6px; font-size: 13px; font-weight: 600">{g.group}</div>
+            <ul style="list-style: none; margin: 0; padding: 0; display: grid; gap: 1px">
+              {g.items.map((item) => {
+                const on = item.id === entry.id
+                return (
+                  <li>
+                    <a
+                      href={item.href ?? `/docs/${item.id}/`}
+                      class="fl"
+                      aria-current={on ? 'page' : undefined}
+                      style={`display: block; padding: 6px 12px; border-radius: 8px; font-size: 14px;${on ? ' color: var(--fg); background: var(--panel2); font-weight: 500' : ''}`}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+    <article style="flex: 1 1 0; min-width: 0; max-width: 720px; line-height: 1.65">
+      <details class="docs-menu">
+        <summary>Docs menu</summary>
+        <nav aria-label="Docs, small screens">
+          {
+            DOCS_NAV.map((g) => (
+              <div>
+                <div class="docs-menu-group">{g.group}</div>
+                {g.items.map((item) => (
+                  <a href={item.href ?? `/docs/${item.id}/`} class="fl" aria-current={item.id === entry.id ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+            ))
+          }
+        </nav>
+      </details>
+      <div style="font-size: 14px; color: var(--subtle)">{here?.group}</div>
+      <h1 style="margin: 6px 0 12px; font-size: clamp(32px, 5vw, 40px); line-height: 1.1; font-weight: 700; letter-spacing: -0.03em">{entry.data.title}</h1>
+      <p class="lede" style="margin: 0; font-size: 18px; color: var(--muted)">{entry.data.description}</p>
+      <div class="prose"><Content /></div>
+      <div style="display: flex; justify-content: space-between; gap: 16px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line)">
+        {
+          prev ? (
+            <a href={`/docs/${prev.id}/`} class="fl" style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 13px; color: var(--subtle)">Previous</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--fg)">
+                <Fragment set:html={icon('arrowL', 15)} />
+                {prev.label}
+              </span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next && (
+            <a href={`/docs/${next.id}/`} class="fl" style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right">
+              <span style="font-size: 13px; color: var(--subtle)">Next</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--fg)">
+                {next.label}
+                <Fragment set:html={icon('arrowR', 15)} />
+              </span>
+            </a>
+          )
+        }
+      </div>
+    </article>
+    <nav aria-label="On this page" class="toc" style="position: sticky; top: 96px; flex: 0 0 190px; font-size: 14px" data-toc>
+      {toc.length > 0 && <div style="margin-bottom: 8px; font-weight: 600">On this page</div>}
+      {
+        toc.map((h, i) => (
+          <a href={`#${h.slug}`} class="fl" aria-current={i === 0 ? 'true' : undefined}>
+            {h.text}
+          </a>
+        ))
+      }
+      <a href={`${DOCS_SOURCE_URL}/${entry.id}.md`} class="fl" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; padding: 0; border: 0; font-size: 13px">
+        <Fragment set:html={icon('edit', 14)} />Edit this page
+      </a>
+    </nav>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/toc'
+</script>

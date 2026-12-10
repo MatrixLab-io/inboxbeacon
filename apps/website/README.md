@@ -1,0 +1,34 @@
+# InboxBeacon website
+
+The site for [inboxbeacon.app](https://inboxbeacon.app): home page, docs, privacy policy and support. Built with
+[Astro](https://astro.build) as static HTML. It loads nothing from other hosts: fonts are self-hosted, and there are no
+analytics or cookies.
+
+Status: built, not deployed.
+
+## Develop
+
+```bash
+npm install
+npm run dev -w @inboxbeacon/website
+```
+
+`npm run build -w @inboxbeacon/website` writes the site to `apps/website/dist`.
+
+## Content
+
+- Docs pages are Markdown files in `src/content/docs`. Add a page to `src/lib/docs-nav.ts` to place it in the sidebar; a
+  test checks that every page is listed once.
+- The privacy policy is `src/pages/privacy.astro`. Keep it in step with `apps/extension/README.md` and
+  `apps/worker/README.md`.
+- Describe only what works today. Planned providers are labelled "coming soon", and a tracking image request is never
+  called "read".
+
+## Settings
+
+| Variable                  | Meaning                                                                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_CHROME_STORE_URL` | The Chrome Web Store listing. "Add to Chrome" opens it once set; until then it opens the install guide. Only store links are accepted. |
+
+`public/_headers` sets security headers, including a Content-Security-Policy, when the site is served by Cloudflare
+Pages.

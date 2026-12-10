@@ -10,3 +10,4 @@ dist
 .claude
 .wrangler
 .dev.vars
+.astro

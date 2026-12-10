@@ -1,0 +1,115 @@
+---
+// Four example emails, one per tab, showing how each kind of request is labelled.
+// The panel has a fixed height, so switching tabs never moves the page.
+import { icon, logoMark, STATUS, type IconName, type Status } from '../lib/svg'
+
+type Kind = Status | 'sent'
+interface Scenario {
+  tab: string
+  status: Status
+  events: [Kind, IconName, string, string, string][]
+  toast?: string
+  wait?: string
+}
+const scenarios: Scenario[] = [
+  {
+    tab: 'Detected open',
+    status: 'detected',
+    events: [
+      ['sent', 'send', 'Email sent', 'From Zoho Mail to Leila Haddad.', '9:02:11 AM'],
+      ['detected', 'open', 'Detected open', 'The tracking image in her email was requested, 38 minutes after sending.', '9:41:03 AM'],
+    ],
+    toast: 'Detected open, Leila Haddad',
+  },
+  {
+    tab: 'Security scanner',
+    status: 'automated',
+    events: [
+      ['sent', 'send', 'Email sent', 'From Zoho Mail to Priya Nair.', '9:02:11 AM'],
+      ['automated', 'bot', 'Possible automated open', 'Requested 8 seconds after sending, by a mail security scanner. Not counted as an open.', '9:02:19 AM'],
+    ],
+  },
+  {
+    tab: 'Several recipients',
+    status: 'detected',
+    events: [
+      ['sent', 'send', 'Email sent', 'One email to 3 recipients.', '9:02:11 AM'],
+      ['detected', 'open', 'Detected open', 'Someone on this email opened it. One image can’t say who, so InboxBeacon doesn’t guess.', '11:26:40 AM'],
+    ],
+  },
+  {
+    tab: 'Images blocked',
+    status: 'none',
+    events: [['sent', 'send', 'Email sent', 'From Zoho Mail to Jonas Weber.', '9:02:11 AM']],
+    wait: 'Nothing requested yet. Jonas may still read it with images turned off.',
+  },
+]
+const look = (k: Kind) => (k === 'sent' ? STATUS.none : STATUS[k])
+---
+
+<div style="flex: 1.15 1 520px; min-width: 0" data-demo>
+  <div class="dpanel">
+    {
+      scenarios.map((s, i) => (
+        <div class="dpane" id={`demo-${i}`} role="tabpanel" aria-labelledby={`demo-tab-${i}`} hidden={i !== 0}>
+          {s.toast && (
+            <div class="in e3 dtoast">
+              <Fragment set:html={logoMark(24)} />
+              {s.toast}
+            </div>
+          )}
+          <div style="font-size: 13px; color: var(--subtle)">Tracked email</div>
+          <div style="margin: 2px 0 12px; font-size: 18px; font-weight: 700">Proposal for the spring campaign</div>
+          <ol class="devents">
+            {s.events.map(([kind, ic, title, text, time], k) => (
+              <li class={`in e${k + 1}`}>
+                <span class="devico" style={`color: ${look(kind).dot}; background: ${look(kind).bg}`}>
+                  <Fragment set:html={icon(ic, 16)} />
+                </span>
+                <div style="flex: 1; min-width: 0">
+                  <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+                    <span style="font-weight: 600">{title}</span>
+                    <span class="mono" style="font-size: 12.5px; color: var(--subtle)">
+                      {time}
+                    </span>
+                  </div>
+                  <div style="font-size: 14px; color: var(--muted)">{text}</div>
+                </div>
+              </li>
+            ))}
+            {s.wait && (
+              <li class="in e2 wait">
+                <span class="blink" style="width: 34px; display: grid; place-items: center; color: var(--subtle)">
+                  <Fragment set:html={icon('circle', 16)} />
+                </span>
+                <span style="font-size: 14px; color: var(--muted)">{s.wait}</span>
+              </li>
+            )}
+          </ol>
+          <div class="in e4" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line)">
+            <span class="mono" style="font-size: 12.5px; color: var(--subtle)">
+              Status
+            </span>
+            <span class="pill" style={`color: ${STATUS[s.status].fg}; background: ${STATUS[s.status].bg}`}>
+              <span style={`width: 7px; height: 7px; border-radius: 50%; background: ${STATUS[s.status].dot}`} />
+              {STATUS[s.status].label}
+            </span>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <div class="tabs" role="tablist" aria-label="Example emails">
+    {
+      scenarios.map((s, i) => (
+        <button type="button" class="tab" role="tab" id={`demo-tab-${i}`} aria-controls={`demo-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+          {s.tab}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import '../scripts/demo'
+</script>

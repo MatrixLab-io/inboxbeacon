@@ -1,0 +1,122 @@
+---
+import ServerPanel from '../components/ServerPanel.astro'
+import StatusDemo from '../components/StatusDemo.astro'
+import Base from '../layouts/Base.astro'
+import { providerCubes } from '../lib/cubes'
+import { heroEnvelope } from '../lib/hero'
+import { GITHUB_URL, INSTALL_URL } from '../lib/site'
+import { chrome, COLORS, githubTile, glowIcon, icon, STATUS, type IconName } from '../lib/svg'
+
+const features: [IconName, string, string][] = [
+  ['toggle', 'Tracking switch', 'In the Zoho Mail compose toolbar. Turn tracking off for any single email.'],
+  ['eyeOff', 'Your own views don’t count', 'Opening a sent email in your own Zoho Mail is never recorded as an open.'],
+  ['bell', 'Open notifications', 'A browser notification when an open is detected.'],
+  ['history', 'History and export', 'A timeline for every email, and CSV export when you need it.'],
+]
+const statuses = ['detected', 'automated', 'none', 'unavailable'] as const
+const statusText = {
+  detected: 'Detected open',
+  automated: 'Possible automated open, never counted',
+  none: 'No detected open',
+  unavailable: 'Tracking unavailable',
+}
+const clone = 'git clone https://github.com/MatrixLab-io/inboxbeacon'
+---
+
+<Base title="InboxBeacon: know what happens after you hit send" description="A free, open-source Chrome extension for Zoho Mail. See when your emails are opened, honestly labelled, with your history kept in your browser.">
+  <div style="position: relative; overflow: hidden">
+    <div aria-hidden="true" style="position: absolute; inset: 0 0 auto 0; height: 1100px; background: radial-gradient(60% 50% at 50% 8%, rgba(120,124,170,0.16), transparent 70%); pointer-events: none"></div>
+
+    <section class="w center" style="position: relative; padding-bottom: 120px">
+      <Fragment set:html={heroEnvelope()} />
+      <h1 class="h1 in d1" style="margin-top: 16px; max-width: 13ch">Know what happens after you hit send.</h1>
+      <p class="lede in d2" style="margin: 22px 0 0; max-width: 40ch; color: var(--muted)">
+        A free, open-source Chrome extension for Zoho Mail. See when your emails are opened, honestly labelled, with your history kept in your browser.
+      </p>
+      <div class="in d3" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px">
+        <a href={INSTALL_URL} class="btn b-white"><Fragment set:html={chrome(22)} />Add to Chrome, it’s free</a>
+        <a href="/docs/" class="btn b-line"><Fragment set:html={icon('book', 18)} />Read the docs</a>
+      </div>
+      <p class="in d4 mono" style="margin: 22px 0 0; font-size: 13px; color: var(--subtle)">No sign-up. Zoho Mail today, Gmail and Outlook coming soon.</p>
+    </section>
+
+    <section class="w sec rule split stack">
+      <div style="flex: 1 1 480px; min-width: 0"><Fragment set:html={providerCubes()} /></div>
+      <div class="col" style="flex: 1 1 400px">
+        <h2 class="h2">Lives where you write.</h2>
+        <p class="lede" style="margin: 0">Right in the Zoho Mail compose window, <span class="dim">with nothing new to learn.</span></p>
+        <ul class="fgrid">
+          {
+            features.map(([ic, title, text]) => (
+              <li>
+                <Fragment set:html={glowIcon(ic)} />
+                <div>
+                  <div class="ftitle">{title}</div>
+                  <div class="ftext">{text}</div>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="w sec split stack">
+      <div class="col" style="flex: 1 1 380px">
+        <h2 class="h2">Honest about what a pixel can tell you.</h2>
+        <p class="lede" style="margin: 0">A detected open is a strong signal, <span class="dim">not proof that someone read your email. So InboxBeacon never says “Read”.</span></p>
+        <ul class="statuslist">
+          {
+            statuses.map((s) => (
+              <li>
+                <span class="dot" style={`--c: ${STATUS[s].dot}`} />
+                {statusText[s]}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <StatusDemo />
+    </section>
+
+    <section class="w sec rule" style="display: flex; flex-direction: column; gap: 40px">
+      <div class="center" style="gap: 18px">
+        <h2 class="h2">Some numbers should stay at zero.</h2>
+        <p class="lede" style="margin: 0; max-width: 46ch; color: var(--muted)">
+          Your history stays in your browser. The tracking server records only that an image was requested, and when. It has nowhere to put anything else.
+        </p>
+      </div>
+      <ServerPanel />
+      <p style="margin: 0; text-align: center; font-size: 14px; color: var(--muted)">Subjects and recipients stay in your browser. <a href="/privacy/">Read the privacy policy</a></p>
+    </section>
+
+    <section class="w sec rule center" style="gap: 22px">
+      <h2 class="h2">Open source. Run your own beacon.</h2>
+      <p class="lede" style="margin: 0; max-width: 44ch; color: var(--muted)">MIT licensed. Use the hosted tracking server for free, or deploy your own to Cloudflare’s free tier.</p>
+      <div class="mono" style="display: flex; align-items: center; gap: 14px; max-width: 100%; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 14px">
+        <span style="color: var(--subtle)" aria-hidden="true">$</span>
+        <code style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{clone}</code>
+        <button type="button" class="b-line" data-copy={clone} style="display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 8px; font-size: 13px">
+          <span data-icon><Fragment set:html={icon('copy', 14)} /></span><span data-label>Copy</span>
+        </button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
+        <a href="/docs/deploy-your-own-server/" class="btn b-line"><Fragment set:html={glowIcon('server', COLORS.accent, 26)} />Self-hosting guide</a>
+        <a href={GITHUB_URL} class="btn b-line"><Fragment set:html={githubTile(24)} />Source on GitHub</a>
+      </div>
+    </section>
+
+    <section class="w sec rule center" style="position: relative; gap: 28px; padding-bottom: 140px">
+      <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(40% 60% at 50% 60%, rgba(255,197,61,0.12), transparent 70%); pointer-events: none"></div>
+      <h2 class="h2" style="position: relative; font-size: clamp(36px, 6vw, 52px); max-width: 16ch">Send with a little more certainty.</h2>
+      <div style="position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
+        <a href={INSTALL_URL} class="btn b-white"><Fragment set:html={chrome(22)} />Add to Chrome</a>
+        <a href="/docs/" class="btn b-line"><Fragment set:html={icon('book', 18)} />Read the docs</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/home'
+</script>

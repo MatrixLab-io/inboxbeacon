@@ -1,0 +1,40 @@
+---
+import { CHANGELOG_URL, GITHUB_URL, INSTALL_URL } from '../lib/site'
+import { chrome, githubTile, icon, logoMark } from '../lib/svg'
+
+interface Props {
+  current?: 'docs' | 'privacy' | 'support'
+}
+const { current } = Astro.props
+const links = [
+  { href: '/docs/', label: 'Docs', id: 'docs' },
+  { href: '/privacy/', label: 'Privacy', id: 'privacy' },
+  { href: '/support/', label: 'Support', id: 'support' },
+  { href: CHANGELOG_URL, label: 'Changelog', id: 'changelog' },
+]
+---
+
+<header class="navbar" data-navbar>
+  <nav class="navbar-bar" aria-label="Main">
+    <a href="/" class="brand" aria-label="InboxBeacon home"><Fragment set:html={logoMark(30)} /><span class="wordmark" style="font-size: 18px">InboxBeacon</span></a>
+    <div class="navbar-links">
+      {links.map((l) => <a href={l.href} aria-current={l.id === current ? 'page' : undefined}>{l.label}</a>)}
+    </div>
+    <div class="navbar-end">
+      <a href={GITHUB_URL} class="iconbtn hide-s" aria-label="InboxBeacon on GitHub"><Fragment set:html={githubTile(22)} /></a>
+      <a href={INSTALL_URL} class="btn btn-sm b-white hide-s"><Fragment set:html={chrome(18)} />Add to Chrome</a>
+      <button type="button" class="iconbtn menu-btn" aria-expanded="false" aria-controls="menu" data-menu-btn>
+        <span class="sr-only">Menu</span><span data-open><Fragment set:html={icon('menu', 20)} /></span><span data-close hidden><Fragment set:html={icon('close', 20)} /></span>
+      </button>
+    </div>
+    <div id="menu" class="menu-panel" hidden>
+      {links.map((l) => <a href={l.href} aria-current={l.id === current ? 'page' : undefined}>{l.label}</a>)}
+      <a href={GITHUB_URL}><Fragment set:html={githubTile(20)} />Source on GitHub</a>
+      <a href={INSTALL_URL} class="btn btn-sm b-white" style="margin-top: 6px"><Fragment set:html={chrome(18)} />Add to Chrome</a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  import '../scripts/navbar'
+</script>

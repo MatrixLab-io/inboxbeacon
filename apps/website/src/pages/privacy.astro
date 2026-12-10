@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro'
+import { SUPPORT_EMAIL } from '../lib/site'
+
+// Keep in step with apps/extension/README.md and apps/worker/README.md.
+const sections = [
+  {
+    id: 'summary',
+    title: 'Summary',
+    html: `<p>InboxBeacon is a Chrome extension that detects when a tracking image in an email you send from Zoho Mail is requested. It is built to know as little as possible: the details of your emails stay in your browser, and the tracking server stores only what it needs to record that an image was requested.</p><p>There is no account, no advertising and no analytics in the extension or on this website.</p>`,
+  },
+  {
+    id: 'browser',
+    title: 'What stays in your browser',
+    html: `<p>The extension stores the following in Chrome’s local extension storage on your computer. It is not sent to the tracking server or to us.</p><ul><li>Subjects and recipients of the emails you track</li><li>Your tracking history, timelines and notifications</li><li>Your settings, the tracking server address and the credential that identifies your installation to the tracking server</li></ul><p>Removing the extension deletes this data from your browser.</p>`,
+  },
+  {
+    id: 'server',
+    title: 'What the tracking server stores',
+    html: `<ul><li>A SHA-256 hash of each email’s tracking token. The token itself is not stored.</li><li>The time each tracking image request arrived, whether it looked automated, and a short reason code such as “mail security scanner”</li><li>When the token was created, when it expires (90 days later) and whether you stopped tracking</li><li>A SHA-256 hash of your installation’s credential, so only you can read your events</li></ul>`,
+  },
+  {
+    id: 'never',
+    title: 'What the server never stores',
+    html: `<ul><li>Email subjects, addresses or message content</li><li>IP addresses. When a new installation registers, a hash of the address is used briefly to limit abuse and is not saved.</li><li>Browser, device or location details. The user agent of a request is read only to decide whether it looks automated, then discarded.</li></ul>`,
+  },
+  {
+    id: 'deleting',
+    title: 'Stopping tracking and deleting data',
+    html: `<ul><li><strong>Stop tracking</strong> on an email revokes its token, so new requests are no longer recorded. Events already recorded are kept.</li><li><strong>Delete record</strong> removes the email from your browser and deletes its token and events from the server.</li><li><strong>Delete all tracking history</strong> in Settings does this for every email.</li></ul>`,
+  },
+  {
+    id: 'recipients',
+    title: 'People you email',
+    html: `<p>Tracked emails contain a small image hosted by the tracking server. When a recipient’s mail app loads it, the server records the time of the request as described above, tied only to the hashed token. Recipients can prevent this by turning off remote images.</p>`,
+  },
+  {
+    id: 'permissions',
+    title: 'Extension permissions',
+    html: `<ul><li><strong>Storage</strong> to keep your history and settings on your computer</li><li><strong>Notifications</strong> to tell you when an open is detected</li><li><strong>Alarms</strong> to check for new events once a minute</li><li><strong>Access to Zoho Mail</strong> to add the tracking control to the compose window. It reads only the email being sent: sender, recipients and subject, which stay in your browser.</li><li><strong>Blocking requests in Zoho Mail</strong> so that viewing your own sent email doesn’t count as an open</li><li><strong>Access to the tracking server</strong> to register tokens and read your events</li></ul>`,
+  },
+  {
+    id: 'providers',
+    title: 'Service providers',
+    html: `<p>The hosted tracking server and this website run on Cloudflare, which processes requests to deliver them. If you run your own tracking server, your data goes to your Cloudflare account instead.</p>`,
+  },
+  {
+    id: 'contact',
+    title: 'Changes and contact',
+    html: `<p>Changes to this policy are published on this page and in the project’s changelog on GitHub. Questions: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>`,
+  },
+]
+---
+
+<Base title="Privacy policy · InboxBeacon" description="What InboxBeacon keeps in your browser, what the tracking server stores, and what it never stores." current="privacy">
+  <div class="w" style="padding-top: 64px; padding-bottom: 40px">
+    <h1 class="h2" style="font-size: clamp(40px, 6vw, 52px)">Privacy policy</h1>
+    <p class="mono" style="margin: 12px 0 0; font-size: 13px; color: var(--subtle)">Last updated December 11, 2026</p>
+  </div>
+  <div class="w" style="display: flex; gap: 64px; align-items: flex-start; padding-bottom: 96px; line-height: 1.7">
+    <nav aria-label="On this page" class="toc" style="position: sticky; top: 96px; flex: 0 0 230px; font-size: 14px" data-toc>
+      {
+        sections.map((s, i) => (
+          <a href={`#${s.id}`} class="fl" aria-current={i === 0 ? 'true' : undefined}>
+            {s.title}
+          </a>
+        ))
+      }
+    </nav>
+    <article class="prose" style="flex: 1 1 0; min-width: 0; max-width: 68ch">
+      {
+        sections.map((s, i) => (
+          <section>
+            <h2 id={s.id} style={i === 0 ? 'margin-top: 0' : undefined}>
+              {s.title}
+            </h2>
+            <Fragment set:html={s.html} />
+          </section>
+        ))
+      }
+    </article>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/toc'
+</script>
