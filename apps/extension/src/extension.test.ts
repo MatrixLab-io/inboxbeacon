@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Notice, TrackedEmail } from '@inboxbeacon/ui'
-import { createClient, newToken, normalizeServerUrl, pixelUrl, ServerError, sha256Hex } from './api'
+import { createClient, DEFAULT_SERVER_URL, newToken, normalizeServerUrl, pixelUrl, ServerError, sha256Hex } from './api'
+import { selfOpenRule } from './self-opens'
 import { DEFAULT_STATE, loadState, memoryArea, savePreferences } from './storage'
 import { recentActivity, todaySummary } from './summary'
 import { isZohoMailUrl, ZOHO_MAIL_HOSTS, ZOHO_MAIL_URL } from './zoho'
@@ -168,5 +169,27 @@ describe('Zoho Mail detection', () => {
   it('keeps the content script free of imports and using the shared message name', () => {
     expect(contentScript).not.toMatch(/^\s*import\s/m)
     expect(contentScript).toContain("type: 'inboxbeacon:provider-seen'")
+  })
+})
+
+describe('blocking the sender\u2019s own opens', () => {
+  const rule = selfOpenRule(DEFAULT_SERVER_URL)
+
+  it('blocks only tracking images, only when requested from Zoho Mail', () => {
+    expect(rule.action).toEqual({ type: 'block' })
+    expect(rule.condition).toEqual({
+      urlFilter: `|${DEFAULT_SERVER_URL}/o/`,
+      resourceTypes: ['image'],
+      initiatorDomains: [...ZOHO_MAIL_HOSTS],
+    })
+  })
+
+  it('follows a different tracking server', () => {
+    expect(selfOpenRule('https://own.example').condition.urlFilter).toBe('|https://own.example/o/')
+  })
+
+  it('has the host access the rule needs: the tracking server and every Zoho Mail host', () => {
+    expect(manifest.permissions).toContain('declarativeNetRequestWithHostAccess')
+    expect(manifest.host_permissions).toEqual([`${DEFAULT_SERVER_URL}/*`, ...ZOHO_MAIL_HOSTS.map((host) => `https://${host}/*`)])
   })
 })

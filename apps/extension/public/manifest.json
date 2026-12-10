@@ -22,8 +22,19 @@
     "service_worker": "background.js",
     "type": "module"
   },
-  "permissions": ["storage"],
-  "host_permissions": ["https://inboxbeacon-worker.imtiazepu-official.workers.dev/*"],
+  "permissions": ["storage", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": [
+    "https://inboxbeacon-worker.imtiazepu-official.workers.dev/*",
+    "https://mail.zoho.com/*",
+    "https://mail.zoho.eu/*",
+    "https://mail.zoho.in/*",
+    "https://mail.zoho.com.au/*",
+    "https://mail.zoho.jp/*",
+    "https://mail.zohocloud.ca/*",
+    "https://mail.zoho.com.cn/*",
+    "https://mail.zoho.ae/*",
+    "https://mail.zoho.sa/*"
+  ],
   "content_scripts": [
     {
       "matches": [
