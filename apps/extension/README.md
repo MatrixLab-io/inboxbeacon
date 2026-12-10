@@ -2,11 +2,13 @@
 
 A Chrome Manifest V3 extension.
 
-Status: scaffold. The popup, local storage and the tracking server client are
-in place. It does not track email yet: detecting Zoho Mail, adding the
+Status: early. The popup, local storage, the tracking server client and
+Zoho Mail detection are in place. It does not track email yet: adding the
 tracking image when you send, fetching events and browser notifications are
-not built. After installing, the popup shows "Connect a mail provider" with
-the button disabled.
+not built.
+
+The extension marks Zoho Mail as connected the first time it sees your
+mailbox open in a tab. It uses no Zoho API.
 
 ## What it stores and where
 
@@ -17,12 +19,14 @@ the first time when an email is tracked, not on install.
 
 ## Permissions
 
-| Permission                         | Why                                                 |
-| ---------------------------------- | --------------------------------------------------- |
-| `storage`                          | Keep history and preferences in this browser        |
-| Host access to the tracking server | Register tokens and read events from the background |
+| Permission                                      | Why                                                         |
+| ----------------------------------------------- | ----------------------------------------------------------- |
+| `storage`                                       | Keep history and preferences in this browser                |
+| Host access to the tracking server              | Register tokens and read events from the background         |
+| Content script on Zoho Mail (`mail.zoho.*/zm/`) | Notice that a signed-in mailbox is open. Reads nothing else |
 
-No access to tabs, browsing history or page content is requested.
+Chrome describes the Zoho Mail access as "read and change your data" on
+those sites. No access to other sites, tabs or browsing history is requested.
 
 ## Build and load
 

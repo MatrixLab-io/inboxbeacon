@@ -3,6 +3,9 @@ import type { Notice, TrackedEmail } from '@inboxbeacon/ui'
 import { createClient, newToken, normalizeServerUrl, pixelUrl, ServerError, sha256Hex } from './api'
 import { DEFAULT_STATE, loadState, memoryArea, savePreferences } from './storage'
 import { recentActivity, todaySummary } from './summary'
+import { isZohoMailUrl, ZOHO_MAIL_HOSTS, ZOHO_MAIL_URL } from './zoho'
+import manifest from '../public/manifest.json'
+import contentScript from './content/zoho.ts?raw'
 
 describe('tokens', () => {
   it('makes URL-safe tokens the server accepts, different every time', () => {
@@ -135,5 +138,35 @@ describe('popup summary', () => {
       { id: 'new', kind: 'detected', who: 'Recipient not attributable', subject: 'Email no longer in history', at: today(11) },
       { id: 'mid', kind: 'detected', who: 'Priya Nair', subject: 'Subject a', at: today(10) },
     ])
+  })
+})
+
+describe('Zoho Mail detection', () => {
+  it('accepts the web app on every data centre', () => {
+    for (const host of ZOHO_MAIL_HOSTS) expect(isZohoMailUrl(`https://${host}/zm/#mail/folder/inbox`)).toBe(true)
+    expect(isZohoMailUrl(ZOHO_MAIL_URL)).toBe(true)
+  })
+
+  it('rejects look-alikes, other Zoho pages and other schemes', () => {
+    const bad = [
+      undefined,
+      '',
+      'not a url',
+      'http://mail.zoho.com/zm/',
+      'https://mail.zoho.com.evil.example/zm/',
+      'https://evil.example/zm/?x=mail.zoho.com',
+      'https://accounts.zoho.com/zm/',
+      'https://mail.zoho.com/other/',
+    ]
+    for (const url of bad) expect(isZohoMailUrl(url)).toBe(false)
+  })
+
+  it('keeps the manifest matches in step with the host list', () => {
+    expect(manifest.content_scripts[0].matches).toEqual(ZOHO_MAIL_HOSTS.map((host) => `https://${host}/zm/*`))
+  })
+
+  it('keeps the content script free of imports and using the shared message name', () => {
+    expect(contentScript).not.toMatch(/^\s*import\s/m)
+    expect(contentScript).toContain("type: 'inboxbeacon:provider-seen'")
   })
 })

@@ -3,13 +3,42 @@
   "name": "InboxBeacon",
   "version": "0.1.0",
   "description": "See when the tracking image in an email you sent is requested. Open source, local first.",
-  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "action": {
     "default_title": "InboxBeacon",
     "default_popup": "popup.html",
-    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
   },
-  "background": { "service_worker": "background.js", "type": "module" },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
   "permissions": ["storage"],
-  "host_permissions": ["https://inboxbeacon-worker.imtiazepu-official.workers.dev/*"]
+  "host_permissions": ["https://inboxbeacon-worker.imtiazepu-official.workers.dev/*"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.zoho.com/zm/*",
+        "https://mail.zoho.eu/zm/*",
+        "https://mail.zoho.in/zm/*",
+        "https://mail.zoho.com.au/zm/*",
+        "https://mail.zoho.jp/zm/*",
+        "https://mail.zohocloud.ca/zm/*",
+        "https://mail.zoho.com.cn/zm/*",
+        "https://mail.zoho.ae/zm/*",
+        "https://mail.zoho.sa/zm/*"
+      ],
+      "js": ["content-zoho.js"],
+      "run_at": "document_idle"
+    }
+  ]
 }

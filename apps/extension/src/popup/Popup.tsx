@@ -3,8 +3,15 @@ import { Bell, Bot, MailOpen, Plug, Send, Settings as SettingsIcon, type LucideI
 import { Arcs, Button, cx, fmtRel, Mark, Switch } from '@inboxbeacon/ui'
 import { loadState, savePreferences, type Area, type ExtensionState, type Preferences } from '../storage'
 import { recentActivity, todaySummary } from '../summary'
+import { ZOHO_MAIL_URL } from '../zoho'
 
 type Tab = 'activity' | 'prefs'
+
+/** Opens a page in a new tab: through the extension API when present, otherwise as a normal link would. */
+function openTab(url: string) {
+  if (typeof chrome !== 'undefined' && chrome.tabs?.create) void chrome.tabs.create({ url })
+  else window.open(url, '_blank', 'noopener')
+}
 
 export function Popup({ area }: { area: Area }) {
   const [state, setState] = useState<ExtensionState | null>(null)
@@ -78,10 +85,10 @@ function NoProvider() {
       <p className="mt-1.5 mb-[18px] max-w-[30ch] text-muted">
         InboxBeacon tracks emails you send from a connected provider. Zoho Mail is supported first.
       </p>
-      <Button variant="primary" disabled title="Connecting Zoho Mail is not built yet">
+      <Button variant="primary" onClick={() => openTab(ZOHO_MAIL_URL)}>
         Connect Zoho Mail
       </Button>
-      <p className="mt-3.5 text-xs text-subtle">Connecting Zoho Mail is not available in this version yet.</p>
+      <p className="mt-3.5 max-w-[34ch] text-xs text-subtle">Opens Zoho Mail. InboxBeacon connects once your mailbox is open.</p>
       <p className="mt-1 text-xs text-subtle">Gmail and Outlook are planned, not available yet.</p>
     </div>
   )
