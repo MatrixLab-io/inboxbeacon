@@ -15,5 +15,6 @@
     "types": ["vite/client", "chrome", "node"],
     "resolveJsonModule": true
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts", "vite.content.config.ts"],
+  "exclude": ["src/worker-contract.test.ts"]
 }

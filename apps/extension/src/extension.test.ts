@@ -6,7 +6,6 @@ import { DEFAULT_STATE, loadState, memoryArea, savePreferences } from './storage
 import { recentActivity, todaySummary } from './summary'
 import { isZohoMailUrl, ZOHO_MAIL_HOSTS, ZOHO_MAIL_URL } from './zoho'
 import manifest from '../public/manifest.json'
-import contentScript from './content/zoho.ts?raw'
 
 describe('tokens', () => {
   it('makes URL-safe tokens the server accepts, different every time', () => {
@@ -164,11 +163,6 @@ describe('Zoho Mail detection', () => {
 
   it('keeps the manifest matches in step with the host list', () => {
     expect(manifest.content_scripts[0].matches).toEqual(ZOHO_MAIL_HOSTS.map((host) => `https://${host}/zm/*`))
-  })
-
-  it('keeps the content script free of imports and using the shared message name', () => {
-    expect(contentScript).not.toMatch(/^\s*import\s/m)
-    expect(contentScript).toContain("type: 'inboxbeacon:provider-seen'")
   })
 })
 

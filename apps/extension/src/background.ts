@@ -1,6 +1,9 @@
+import { createClient } from './api'
+import { EMAIL_SENT, PROVIDER_SEEN } from './messages'
 import { SELF_OPEN_RULE_ID, selfOpenRule } from './self-opens'
 import { DEFAULT_STATE, defaultArea, loadState, savePreferences } from './storage'
-import { isZohoMailUrl, PROVIDER_SEEN } from './zoho'
+import { isEmailSent, recordSentEmail } from './tracking'
+import { isZohoMailUrl } from './zoho'
 
 // Writes defaults on install so every page reads a complete state. Nothing is
 // sent anywhere here: the tracking server is first contacted when an email is tracked.
@@ -25,10 +28,18 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === 'local' && typeof next === 'string') void blockSelfOpens(next)
 })
 
-// The Zoho Mail content script reports a signed-in mailbox. Trust it only when
-// it comes from this extension, running in a Zoho Mail tab.
+// Emails are recorded one at a time, so two sends close together cannot both
+// create an installation or overwrite each other's history entry.
+let queue: Promise<unknown> = Promise.resolve()
+
+// Messages from the Zoho Mail content script. Trusted only when they come from
+// this extension, running in a Zoho Mail tab.
 chrome.runtime.onMessage.addListener((message: unknown, sender) => {
-  if ((message as { type?: unknown } | null)?.type !== PROVIDER_SEEN) return
   if (sender.id !== chrome.runtime.id || !isZohoMailUrl(sender.tab?.url)) return
-  void savePreferences(defaultArea(), { providerConnected: true })
+  const type = (message as { type?: unknown } | null)?.type
+  if (type === PROVIDER_SEEN) {
+    void savePreferences(defaultArea(), { providerConnected: true })
+  } else if (type === EMAIL_SENT && isEmailSent(message)) {
+    queue = queue.then(() => recordSentEmail(defaultArea(), createClient, message)).catch(() => {})
+  }
 })
