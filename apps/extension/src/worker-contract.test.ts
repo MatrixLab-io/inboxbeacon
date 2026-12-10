@@ -7,6 +7,7 @@ import { memoryStore } from '../../worker/src/memory-store'
 import { createClient, newToken, pixelUrl } from './api'
 import { EMAIL_SENT } from './messages'
 import { loadState, memoryArea } from './storage'
+import { syncEvents } from './sync'
 import { recordSentEmail } from './tracking'
 
 const SERVER = 'https://t.example'
@@ -43,5 +44,10 @@ describe('sent email against the worker', () => {
     const { events } = await client.events(installation!.credential)
     expect(events.map((e) => [e.tokenHash, e.kind])).toEqual([[email.tokenId, 'detected']])
     expect(JSON.stringify([[...db.installations], [...db.tokens], db.events])).not.toMatch(/Invoice|Priya|sam@example/)
+
+    // The extension's own fetch puts the open on the email.
+    expect(await syncEvents(area, () => client)).toMatchObject({ fetched: 1, added: 1, notices: 1 })
+    const synced = (await loadState(area)).emails[0]
+    expect(synced.events.map((e) => [e.kind, e.recipientId])).toEqual([['detected', synced.recipients[0].id]])
   })
 })

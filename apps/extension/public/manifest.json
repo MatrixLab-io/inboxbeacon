@@ -22,7 +22,7 @@
     "service_worker": "background.js",
     "type": "module"
   },
-  "permissions": ["storage", "declarativeNetRequestWithHostAccess"],
+  "permissions": ["storage", "alarms", "declarativeNetRequestWithHostAccess"],
   "host_permissions": [
     "https://inboxbeacon-worker.imtiazepu-official.workers.dev/*",
     "https://mail.zoho.com/*",

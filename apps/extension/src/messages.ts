@@ -17,3 +17,6 @@ export interface EmailSentMessage {
   from: Person
   recipients: Omit<Recipient, 'id'>[]
 }
+
+/** Sent by the popup when it opens, asking the background to fetch new events now. */
+export const SYNC_NOW = 'inboxbeacon:sync-now'
