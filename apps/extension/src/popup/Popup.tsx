@@ -196,7 +196,7 @@ function Connected({
                 <li key={a.id} className="flex items-center gap-2.5 px-4 py-2">
                   <span
                     className="grid size-7 shrink-0 place-items-center rounded-full"
-                    style={{ color: `var(--st-${a.kind}-fg)`, background: `var(--st-${a.kind}-bg)` }}
+                    style={{ color: `var(--st-${a.kind}-ic, var(--st-${a.kind}-fg))`, background: `var(--st-${a.kind}-bg)` }}
                     title={a.kind === 'detected' ? 'Detected open' : 'Possible automated open'}
                   >
                     {a.kind === 'detected' ? <MailOpen size={13} aria-hidden /> : <Bot size={13} aria-hidden />}

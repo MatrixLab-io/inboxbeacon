@@ -120,7 +120,7 @@ function NoticeRow({ notice: n }: { notice: Notice }) {
       />
       <span
         className="grid size-[30px] shrink-0 place-items-center rounded-full"
-        style={{ color: `var(--st-${n.kind}-fg)`, background: `var(--st-${n.kind}-bg)` }}
+        style={{ color: `var(--st-${n.kind}-ic, var(--st-${n.kind}-fg))`, background: `var(--st-${n.kind}-bg)` }}
         aria-hidden
       >
         {n.kind === 'detected' ? <MailOpen size={14} /> : <Bot size={14} />}

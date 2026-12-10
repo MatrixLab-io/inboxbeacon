@@ -79,6 +79,9 @@ export function Panel({
 /* ---------- Status badge: always icon + label, never colour alone ---------- */
 const STATUS_ICON = { detected: MailOpen, automated: Bot, none: Circle, unavailable: Ban }
 
+/** Icon colour for a status: its own `--st-<status>-ic` when set, otherwise its text colour. */
+export const statusIconColor = (status: TrackingStatus) => `var(--st-${status}-ic, var(--st-${status}-fg))`
+
 export function StatusBadge({ status }: { status: TrackingStatus }) {
   const Icon = STATUS_ICON[status]
   return (
@@ -86,7 +89,7 @@ export function StatusBadge({ status }: { status: TrackingStatus }) {
       className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap"
       style={{ color: `var(--st-${status}-fg)`, background: `var(--st-${status}-bg)` }}
     >
-      <Icon size={13} strokeWidth={2.2} aria-hidden />
+      <Icon size={13} strokeWidth={2.2} style={{ color: statusIconColor(status) }} aria-hidden />
       {STATUS_LABEL[status]}
     </span>
   )
@@ -97,7 +100,7 @@ export function StatusIcon({ status, size = 16 }: { status: TrackingStatus; size
   return (
     <span
       className="inline-grid shrink-0 place-items-center rounded-full"
-      style={{ color: `var(--st-${status}-fg)`, background: `var(--st-${status}-bg)`, width: size * 2, height: size * 2 }}
+      style={{ color: statusIconColor(status), background: `var(--st-${status}-bg)`, width: size * 2, height: size * 2 }}
     >
       <Icon size={size} strokeWidth={2} aria-hidden />
     </span>

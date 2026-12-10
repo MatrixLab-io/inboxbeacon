@@ -232,7 +232,7 @@ function TimelineItem({ entry, last }: { entry: TimelineEntry; last: boolean }) 
       <div className="flex flex-col items-center">
         <span
           className="grid size-[30px] shrink-0 place-items-center rounded-full"
-          style={{ color: `var(--st-${status}-fg)`, background: `var(--st-${status}-bg)` }}
+          style={{ color: `var(--st-${status}-ic, var(--st-${status}-fg))`, background: `var(--st-${status}-bg)` }}
         >
           <Icon size={14} aria-hidden />
         </span>

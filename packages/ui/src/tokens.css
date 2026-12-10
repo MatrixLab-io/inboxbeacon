@@ -58,8 +58,10 @@
   --ib-shadow: 0 1px 2px rgb(21 23 58 / 0.05), 0 12px 32px -12px rgb(49 46 150 / 0.22);
   --ib-lift: 0 1px 2px rgb(21 23 58 / 0.07);
 
-  --st-detected-fg: #4338ca;
-  --st-detected-bg: #e8eaff;
+  /* Detected: bright green icon, darker green text so the label stays readable on the light tint. */
+  --st-detected-fg: #007a2e;
+  --st-detected-bg: #e0fae9;
+  --st-detected-ic: #00d645;
   --st-automated-fg: #8f4700;
   --st-automated-bg: #ffedd5;
   --st-none-fg: #50546e;
@@ -89,8 +91,9 @@
   --ib-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 32px -12px rgb(0 0 0 / 0.6);
   --ib-lift: 0 1px 2px rgb(0 0 0 / 0.3);
 
-  --st-detected-fg: #a5b4fc;
-  --st-detected-bg: #252a63;
+  --st-detected-fg: #00d645;
+  --st-detected-bg: #12363c;
+  --st-detected-ic: #00d645;
   --st-automated-fg: #ffb866;
   --st-automated-bg: #3a2a14;
   --st-none-fg: #a9adcb;
