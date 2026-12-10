@@ -9,8 +9,8 @@ Open-source email tracking and intelligence for your inbox.</p>
 
 > **Status: pre-alpha.** Nothing here tracks email yet. The interface design
 > is approved and the dashboard foundation is in place, running on demo data.
-> The tracking backend, browser extension and Zoho Mail integration are not
-> built yet.
+> The tracking server has its first endpoint but is not deployed or usable
+> yet. The browser extension and Zoho Mail integration are not built.
 
 ## What InboxBeacon is
 
