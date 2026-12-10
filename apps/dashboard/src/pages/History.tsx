@@ -292,120 +292,128 @@ function Body({ emails }: { emails: TrackedEmail[] }) {
           />
         ) : (
           <>
-            {/* Table: tablet and up */}
-            <div className="@container hidden overflow-x-auto md:block">
-              <table className="w-full text-[13px]">
-                <thead className="border-b border-line text-left text-muted">
-                  <tr>
-                    <th className="w-10 py-2.5 pl-4">
-                      <input
-                        type="checkbox"
-                        aria-label="Select all emails on this page"
-                        checked={allOnPage}
-                        onChange={togglePage}
-                        className="size-4 accent-[var(--ib-accent)]"
-                      />
-                    </th>
-                    {th('subject', 'Subject', false, 'w-[34%] min-w-[150px] @4xl:min-w-[220px]')}
-                    {th('recipient', 'Recipient', false, 'w-[16%] min-w-[110px] @4xl:min-w-[140px]')}
-                    {th('sent', 'Date sent')}
-                    {th('status', 'Tracking status')}
-                    {/* Open times show only when the table is wide enough; the email's page always shows them. */}
-                    {th('first', 'First detected open', false, 'hidden @5xl:table-cell')}
-                    {th('last', 'Last detected open', false, 'hidden @6xl:table-cell')}
-                    {th('opens', 'Detected opens', true)}
-                  </tr>
-                </thead>
-                <tbody>
-                  {pageRows.map((e) => (
-                    <tr
-                      key={e.id}
-                      onClick={() => navigate(`/history/${e.id}`)}
-                      className={cx('cursor-pointer border-b border-line last:border-0 hover:bg-sunken', selected.has(e.id) && 'bg-sunken')}
-                    >
-                      <td className="py-2.5 pl-4" onClick={(ev) => ev.stopPropagation()}>
+            {/* The table needs about 768px; below that the list layout is used, whatever the window width. */}
+            <div className="@container/rows">
+              <div className="@container hidden overflow-x-auto @3xl/rows:block">
+                <table className="w-full text-[13px]">
+                  <thead className="border-b border-line text-left text-muted">
+                    <tr>
+                      <th className="w-12 py-2.5 pl-6">
                         <input
                           type="checkbox"
-                          aria-label={`Select “${e.subject}”`}
-                          checked={selected.has(e.id)}
-                          onChange={() => toggle(e.id)}
+                          aria-label="Select all emails on this page"
+                          checked={allOnPage}
+                          onChange={togglePage}
                           className="size-4 accent-[var(--ib-accent)]"
                         />
-                      </td>
-                      <td className="max-w-0 px-3 py-2.5">
-                        <Link
-                          to={`/history/${e.id}`}
-                          title={e.subject}
-                          onClick={(ev) => ev.stopPropagation()}
-                          className="block truncate text-sm font-medium hover:underline"
-                        >
-                          {e.subject}
-                        </Link>
-                      </td>
-                      <td className="max-w-0 px-3 py-2.5 text-muted">
-                        <span
-                          className="block truncate"
-                          title={e.recipients.map((r) => (r.name ? `${r.name} <${r.email}>` : r.email)).join(', ')}
-                        >
-                          {recipientLabel(e)}
-                        </span>
-                      </td>
-                      <td className="tnum px-3 py-2.5 whitespace-nowrap text-muted">{fmtDateTime(e.sentAt)}</td>
-                      <td className="px-3 py-2.5 whitespace-nowrap">
-                        <StatusBadge status={statusOf(e)} />
-                      </td>
-                      <td className="tnum hidden px-3 py-2.5 whitespace-nowrap text-muted @5xl:table-cell">{fmtDateTime(firstOpen(e))}</td>
-                      <td className="tnum hidden px-3 py-2.5 whitespace-nowrap text-muted @6xl:table-cell">{fmtDateTime(lastOpen(e))}</td>
-                      <td className="tnum px-3 py-2.5 pr-4 text-right font-medium">{detectedOpens(e).length}</td>
+                      </th>
+                      {th('subject', 'Subject', false, 'w-[34%] min-w-[150px] @4xl:min-w-[220px]')}
+                      {th('recipient', 'Recipient', false, 'w-[16%] min-w-[110px] @4xl:min-w-[140px]')}
+                      {th('sent', 'Date sent')}
+                      {th('status', 'Tracking status')}
+                      {/* Open times show only when the table is wide enough; the email's page always shows them. */}
+                      {th('first', 'First detected open', false, 'hidden @5xl:table-cell')}
+                      {th('last', 'Last detected open', false, 'hidden @6xl:table-cell')}
+                      {th('opens', 'Detected opens', true, 'pr-6')}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {pageRows.map((e) => (
+                      <tr
+                        key={e.id}
+                        onClick={() => navigate(`/history/${e.id}`)}
+                        className={cx(
+                          'cursor-pointer border-b border-line last:border-0 hover:bg-sunken',
+                          selected.has(e.id) && 'bg-sunken',
+                        )}
+                      >
+                        <td className="py-2.5 pl-6" onClick={(ev) => ev.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            aria-label={`Select “${e.subject}”`}
+                            checked={selected.has(e.id)}
+                            onChange={() => toggle(e.id)}
+                            className="size-4 accent-[var(--ib-accent)]"
+                          />
+                        </td>
+                        <td className="max-w-0 px-3 py-2.5">
+                          <Link
+                            to={`/history/${e.id}`}
+                            title={e.subject}
+                            onClick={(ev) => ev.stopPropagation()}
+                            className="block truncate text-sm font-medium hover:underline"
+                          >
+                            {e.subject}
+                          </Link>
+                        </td>
+                        <td className="max-w-0 px-3 py-2.5 text-muted">
+                          <span
+                            className="block truncate"
+                            title={e.recipients.map((r) => (r.name ? `${r.name} <${r.email}>` : r.email)).join(', ')}
+                          >
+                            {recipientLabel(e)}
+                          </span>
+                        </td>
+                        <td className="tnum px-3 py-2.5 whitespace-nowrap text-muted">{fmtDateTime(e.sentAt)}</td>
+                        <td className="px-3 py-2.5 whitespace-nowrap">
+                          <StatusBadge status={statusOf(e)} />
+                        </td>
+                        <td className="tnum hidden px-3 py-2.5 whitespace-nowrap text-muted @5xl:table-cell">
+                          {fmtDateTime(firstOpen(e))}
+                        </td>
+                        <td className="tnum hidden px-3 py-2.5 whitespace-nowrap text-muted @6xl:table-cell">{fmtDateTime(lastOpen(e))}</td>
+                        <td className="tnum px-3 py-2.5 pr-6 text-right font-medium">{detectedOpens(e).length}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-            {/* List: mobile */}
-            <ul className="divide-y divide-line md:hidden">
-              {pageRows.map((e) => (
-                <li key={e.id} className="flex items-start gap-3 px-4 py-3">
-                  <input
-                    type="checkbox"
-                    aria-label={`Select “${e.subject}”`}
-                    checked={selected.has(e.id)}
-                    onChange={() => toggle(e.id)}
-                    className="mt-1 size-4 accent-[var(--ib-accent)]"
-                  />
-                  <Link to={`/history/${e.id}`} className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{e.subject}</span>
-                    <span className="block truncate text-[13px] text-muted">
-                      To {recipientLabel(e)}, sent {fmtDateTime(e.sentAt)}
-                    </span>
-                    <span className="mt-1.5 flex flex-wrap items-center gap-2">
-                      <StatusBadge status={statusOf(e)} />
-                      <span className="tnum text-xs text-muted">
-                        {detectedOpens(e).length} detected {detectedOpens(e).length === 1 ? 'open' : 'opens'}
+              {/* List: narrow panels */}
+              <ul className="divide-y divide-line @3xl/rows:hidden">
+                {pageRows.map((e) => (
+                  <li key={e.id} className="flex items-start gap-3 px-4 py-3">
+                    <input
+                      type="checkbox"
+                      aria-label={`Select “${e.subject}”`}
+                      checked={selected.has(e.id)}
+                      onChange={() => toggle(e.id)}
+                      className="mt-1 size-4 accent-[var(--ib-accent)]"
+                    />
+                    <Link to={`/history/${e.id}`} className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{e.subject}</span>
+                      <span className="block truncate text-[13px] text-muted">
+                        To {recipientLabel(e)}, sent {fmtDateTime(e.sentAt)}
                       </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                      <span className="mt-1.5 flex flex-wrap items-center gap-2">
+                        <StatusBadge status={statusOf(e)} />
+                        <span className="tnum text-xs text-muted">
+                          {detectedOpens(e).length} detected {detectedOpens(e).length === 1 ? 'open' : 'opens'}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-[13px] text-muted">
-              <span className="tnum">
-                {current * PAGE_SIZE + 1}–{current * PAGE_SIZE + pageRows.length} of {rows.length} {rows.length === 1 ? 'email' : 'emails'}
-              </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-[13px] text-muted @3xl/rows:px-6">
                 <span className="tnum">
-                  Page {current + 1} of {pages}
+                  {current * PAGE_SIZE + 1}–{current * PAGE_SIZE + pageRows.length} of {rows.length}{' '}
+                  {rows.length === 1 ? 'email' : 'emails'}
                 </span>
-                <Button size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>
-                  <ChevronLeft size={15} />
-                  Previous
-                </Button>
-                <Button size="sm" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
-                  Next
-                  <ChevronRight size={15} />
-                </Button>
+                <div className="flex items-center gap-2">
+                  <span className="tnum">
+                    Page {current + 1} of {pages}
+                  </span>
+                  <Button size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>
+                    <ChevronLeft size={15} />
+                    Previous
+                  </Button>
+                  <Button size="sm" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
+                    Next
+                    <ChevronRight size={15} />
+                  </Button>
+                </div>
               </div>
             </div>
           </>
