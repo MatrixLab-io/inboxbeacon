@@ -1,6 +1,6 @@
 ---
 import { bigWord } from '../lib/bigword'
-import { CHANGELOG_URL, GITHUB_URL, INSTALL_URL, ISSUES_URL, LICENSE_URL, SECURITY_URL } from '../lib/site'
+import { CHANGELOG_URL, COFFEE_URL, GITHUB_URL, INSTALL_URL, ISSUES_URL, LICENSE_URL, SECURITY_URL } from '../lib/site'
 import { chrome, githubTile, logoMark, matrixLabMark } from '../lib/svg'
 
 const columns = [
@@ -10,6 +10,7 @@ const columns = [
       [INSTALL_URL, 'Add to Chrome'],
       ['/docs/', 'Docs'],
       [CHANGELOG_URL, 'Changelog'],
+      ...(COFFEE_URL ? [[COFFEE_URL, 'Buy me a coffee']] : []),
     ],
   },
   {
