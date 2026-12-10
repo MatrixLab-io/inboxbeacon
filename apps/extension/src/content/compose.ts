@@ -60,16 +60,31 @@ export function readCompose(root: Element): ComposeDetails {
   }
 }
 
-/** The editable body of the rich text editor, or null in plain text mode or if the editor has changed. */
-export function editorBody(root: Element): HTMLElement | null {
+export type EditorProblem = 'no-editor-frame' | 'frame-not-readable' | 'no-document' | 'not-editable'
+
+/**
+ * Finds the editable body of the rich text editor, or says why it could not:
+ * plain text mode, an editor that is still loading, or a page that has changed.
+ */
+export function findEditor(root: Element): { body: HTMLElement } | { problem: EditorProblem } {
   const frame = root.querySelector<HTMLIFrameElement>(SELECTORS.editor)
-  let body: HTMLElement | null | undefined
+  if (!frame) return { problem: 'no-editor-frame' }
+  let doc: Document | null | undefined
   try {
-    body = frame?.contentDocument?.body
+    // contentDocument can be null in a content script while the frame's window is still reachable.
+    doc = frame.contentDocument ?? frame.contentWindow?.document
   } catch {
-    return null
+    return { problem: 'frame-not-readable' }
   }
-  return body && body.isContentEditable !== false && body.getAttribute('contenteditable') === 'true' ? body : null
+  const body = doc?.body
+  if (!body) return { problem: 'no-document' }
+  return body.getAttribute('contenteditable') === 'true' ? { body } : { problem: 'not-editable' }
+}
+
+/** The editable body of the rich text editor, or null. See findEditor for the reason. */
+export function editorBody(root: Element): HTMLElement | null {
+  const found = findEditor(root)
+  return 'body' in found ? found.body : null
 }
 
 const isPixel = (img: HTMLImageElement, serverUrl: string) => (img.getAttribute('src') ?? '').startsWith(`${serverUrl}/o/`)

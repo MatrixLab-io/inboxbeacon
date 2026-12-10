@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
-import { editorBody, insertPixel, parseAddress, readCompose, removePixels, SELECTORS } from './compose'
+import { editorBody, findEditor, insertPixel, parseAddress, readCompose, removePixels, SELECTORS } from './compose'
 
 const SERVER = 'https://t.example'
 
@@ -77,6 +77,32 @@ describe('tracking image', () => {
   it('finds the rich text editor, and nothing in plain text mode', () => {
     expect(body.className).toBe('ze_body')
     expect(editorBody(compose({ richText: false }))).toBeNull()
+  })
+
+  it('says why the editor is unusable', () => {
+    expect(findEditor(compose({ richText: false }))).toEqual({ problem: 'no-editor-frame' })
+    const root = compose()
+    editorBody(root)!.setAttribute('contenteditable', 'false')
+    expect(findEditor(root)).toEqual({ problem: 'not-editable' })
+  })
+
+  it('falls back to the frame window when contentDocument is null', () => {
+    const root = compose()
+    const frame = root.querySelector<HTMLIFrameElement>(SELECTORS.editor)!
+    const doc = frame.contentDocument!
+    Object.defineProperty(frame, 'contentDocument', { value: null })
+    Object.defineProperty(frame, 'contentWindow', { value: { document: doc } })
+    expect(findEditor(root)).toEqual({ body: doc.body })
+  })
+
+  it('reports a frame that throws when read', () => {
+    const root = compose()
+    Object.defineProperty(root.querySelector(SELECTORS.editor)!, 'contentDocument', {
+      get() {
+        throw new DOMException('Blocked a frame', 'SecurityError')
+      },
+    })
+    expect(findEditor(root)).toEqual({ problem: 'frame-not-readable' })
   })
 
   it('does not treat a read-only editor as usable', () => {
