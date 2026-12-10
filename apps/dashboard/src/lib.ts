@@ -1,4 +1,4 @@
-import type { EventKind, Recipient, TrackedEmail, TrackingStatus, TrackEvent } from './types'
+import type { EventKind, Notice, Recipient, TrackedEmail, TrackingStatus, TrackEvent } from './types'
 
 export const MIN = 60_000
 export const HOUR = 60 * MIN
@@ -193,4 +193,22 @@ export function timeline(e: TrackedEmail): TimelineEntry[] {
     entries.push({ id: v.id, at: v.at, kind: 'detected', title: who ? `Detected open, ${who}` : 'Detected open', text })
   }
   return entries
+}
+
+/* ---------- Notifications ---------- */
+export function noticeTitle(n: Pick<Notice, 'kind' | 'recipientName'>): string {
+  const what = n.kind === 'detected' ? 'Detected open' : 'Possible automated open'
+  return `${what}, ${n.recipientName ?? 'recipient not attributable'}`
+}
+
+export type NotificationPermissionState = 'default' | 'granted' | 'denied' | 'unsupported'
+
+/** Asks the browser for permission to show notifications. Never throws. */
+export async function requestNotificationPermission(): Promise<NotificationPermissionState> {
+  if (typeof Notification === 'undefined') return 'unsupported'
+  try {
+    return await Notification.requestPermission()
+  } catch {
+    return 'denied'
+  }
 }

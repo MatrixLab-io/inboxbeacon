@@ -8,6 +8,7 @@ import {
   HOUR,
   lastOpen,
   MIN,
+  noticeTitle,
   recipientActivity,
   recipientLabel,
   statusOf,
@@ -169,5 +170,16 @@ describe('timeline', () => {
     const t = timeline(email({ recipients: two, sendMode: 'shared', events: [at(3_000, 'detected', null)] }))
     expect(t[0].text).toBe('Sent from Zoho Mail as one copy shared by 2 recipients.')
     expect(t[1].title).toBe('Detected open')
+  })
+})
+
+describe('noticeTitle', () => {
+  it('names the recipient when the open can be attributed', () => {
+    expect(noticeTitle({ kind: 'detected', recipientName: 'Priya Nair' })).toBe('Detected open, Priya Nair')
+    expect(noticeTitle({ kind: 'automated', recipientName: 'Jonas Weber' })).toBe('Possible automated open, Jonas Weber')
+  })
+
+  it('says so when the open cannot be attributed', () => {
+    expect(noticeTitle({ kind: 'detected', recipientName: null })).toBe('Detected open, recipient not attributable')
   })
 })
