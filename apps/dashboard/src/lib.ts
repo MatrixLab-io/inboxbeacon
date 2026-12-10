@@ -1,4 +1,4 @@
-import type { TrackedEmail, TrackingStatus, TrackEvent } from './types'
+import type { EventKind, Recipient, TrackedEmail, TrackingStatus, TrackEvent } from './types'
 
 export const MIN = 60_000
 export const HOUR = 60 * MIN
@@ -97,4 +97,100 @@ export function toCsv(emails: TrackedEmail[]): string {
     detectedOpens(e).length,
   ])
   return [head, ...rows].map((r) => r.map(csvCell).join(',')).join('\n')
+}
+
+/* ---------- Email details ---------- */
+const dtStamp = new Intl.DateTimeFormat(undefined, {
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  second: '2-digit',
+})
+const dtLong = new Intl.DateTimeFormat(undefined, {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+})
+const dDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+
+export const fmtStamp = (ts: number) => dtStamp.format(ts)
+export const fmtLong = (ts: number) => dtLong.format(ts)
+export const fmtDate = (ts: number) => dDate.format(ts)
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+export function fmtDuration(ms: number): string {
+  if (ms < MIN) return 'less than a minute'
+  if (ms < HOUR) return plural(Math.floor(ms / MIN), 'minute')
+  if (ms < DAY) return plural(Math.floor(ms / HOUR), 'hour')
+  return plural(Math.floor(ms / DAY), 'day')
+}
+
+export const automatedOpens = (e: TrackedEmail): TrackEvent[] => e.events.filter((v) => v.kind === 'automated')
+
+export const tokenExpiresAt = (e: TrackedEmail, days: number): number => e.sentAt + days * DAY
+
+export interface RecipientActivity {
+  recipient: Recipient
+  /** null when the email went out as one shared copy, so opens can't be tied to a recipient. */
+  opens: number | null
+  last: number | null
+}
+
+export function recipientActivity(e: TrackedEmail): RecipientActivity[] {
+  return e.recipients.map((recipient) => {
+    if (e.sendMode === 'shared') return { recipient, opens: null, last: null }
+    const mine = detectedOpens(e).filter((v) => v.recipientId === recipient.id)
+    return { recipient, opens: mine.length, last: mine.length ? mine[mine.length - 1].at : null }
+  })
+}
+
+export interface TimelineEntry {
+  id: string
+  at: number
+  kind: 'sent' | EventKind
+  title: string
+  text: string
+}
+
+/** The send followed by every event, oldest first, described in plain words. */
+export function timeline(e: TrackedEmail): TimelineEntry[] {
+  const name = (id: string | null) => e.recipients.find((r) => r.id === id)?.name ?? null
+  const count = e.recipients.length
+  const sentText =
+    count === 1
+      ? `Sent from Zoho Mail to ${e.recipients[0].name}.`
+      : e.sendMode === 'individual'
+        ? `Sent from Zoho Mail as a separate copy for each of ${count} recipients.`
+        : `Sent from Zoho Mail as one copy shared by ${count} recipients.`
+
+  const opens = detectedOpens(e)
+  const seen = new Set<string>()
+  const entries: TimelineEntry[] = [{ id: 'sent', at: e.sentAt, kind: 'sent', title: 'Email sent', text: sentText }]
+
+  for (const v of e.events) {
+    const who = name(v.recipientId)
+    if (v.kind === 'automated') {
+      const reason = v.reason ? `${v.reason.replace(/\.$/, '')}. ` : ''
+      entries.push({
+        id: v.id,
+        at: v.at,
+        kind: 'automated',
+        title: who ? `Possible automated open, ${who}’s copy` : 'Possible automated open',
+        text: `${reason}Not counted as a detected open.`,
+      })
+      continue
+    }
+    let text = ''
+    if (v === opens[0]) text = 'First detected open.'
+    else if (v === opens[opens.length - 1]) text = 'Most recent detected open.'
+    else if (v.recipientId && !seen.has(v.recipientId) && count > 1) text = 'First detected open of this recipient’s copy.'
+    if (v.recipientId) seen.add(v.recipientId)
+    entries.push({ id: v.id, at: v.at, kind: 'detected', title: who ? `Detected open, ${who}` : 'Detected open', text })
+  }
+  return entries
 }
