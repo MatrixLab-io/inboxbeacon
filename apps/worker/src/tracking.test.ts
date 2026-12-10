@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { classify, type AutomatedReason, type EventKind } from './classify'
+import { classify } from './classify'
 import worker, { pixelResponse, type Env } from './index'
-import type { Store, TokenRecord } from './store'
+import { memoryStore as sharedStore } from './memory-store'
+import type { TokenRecord } from './store'
 import { hashToken, isToken } from './token'
 import { DEFAULT_CONFIG, recordOpen } from './tracking'
 
@@ -10,23 +11,11 @@ const BROWSER = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605
 const SENT = 1_000_000
 const HOUR = 3_600_000
 
-interface Recorded {
-  tokenHash: string
-  at: number
-  kind: EventKind
-  reason: AutomatedReason | null
-}
-
 async function memoryStore(token: Partial<TokenRecord> | null = {}) {
+  const db = sharedStore()
   const hash = await hashToken(TOKEN)
-  const record: TokenRecord | null = token && { createdAt: SENT, expiresAt: SENT + 90 * 24 * HOUR, revokedAt: null, ...token }
-  const events: Recorded[] = []
-  const store: Store = {
-    findToken: async (h) => (h === hash ? record : null),
-    lastEventAt: async (h) => events.filter((e) => e.tokenHash === h).reduce<number | null>((m, e) => Math.max(m ?? 0, e.at), null),
-    addEvent: async (tokenHash, at, kind, reason) => void events.push({ tokenHash, at, kind, reason }),
-  }
-  return { store, events, hash }
+  if (token) db.tokens.set(hash, { installationId: 'i1', createdAt: SENT, expiresAt: SENT + 90 * 24 * HOUR, revokedAt: null, ...token })
+  return { store: db.store, events: db.events, hash }
 }
 
 const open = (now: number, userAgent: string | null = BROWSER, token = TOKEN) => ({ token, userAgent, now })
@@ -148,5 +137,11 @@ describe('worker', () => {
     expect((await run('/')).status).toBe(404)
     expect((await run(`/o/${TOKEN}.png`)).status).toBe(404)
     expect((await run(`/o/${TOKEN}.gif`, 'POST')).status).toBe(404)
+  })
+
+  it('answers with a plain error and no detail when the database fails', async () => {
+    const res = await run('/v1/installations', 'POST')
+    expect(res.status).toBe(500)
+    expect(await res.json()).toEqual({ error: 'Something went wrong.' })
   })
 })

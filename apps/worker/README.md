@@ -3,24 +3,50 @@
 A Cloudflare Worker that serves the tracking image and records open events
 in a D1 database.
 
-Status: the open pixel endpoint only. Registering tokens, reading events,
-revoking and rate limiting are not built yet, so this is not usable for real
-tracking on its own.
+Status: serves the tracking image and registers installations and tokens.
+Reading events, revoking and rate limiting are not built yet, and nothing is
+deployed.
 
 ## What it stores
 
-| Stored                                     | Not stored                        |
-| ------------------------------------------ | --------------------------------- |
-| SHA-256 hash of each tracking token        | The token itself                  |
-| Event time, kind and a short reason code   | IP address, user agent, location  |
-| Token creation, expiry and revocation time | Subject, recipients, message body |
+| Stored                                       | Not stored                        |
+| -------------------------------------------- | --------------------------------- |
+| SHA-256 hash of each tracking token          | The token itself                  |
+| Event time, kind and a short reason code     | IP address, user agent, location  |
+| Token creation, expiry and revocation time   | Subject, recipients, message body |
+| SHA-256 hash of each installation credential | The credential itself             |
 
-## Endpoint
+## Endpoints
 
-`GET /o/<token>.gif` always returns the same 1x1 transparent GIF with
-`Cache-Control: no-store`, whether or not the token is known. An event is
-recorded only for a known token that is not revoked or expired. Repeat
-requests within 60 seconds count once. `HEAD` is answered but not recorded.
+### `GET /o/<token>.gif`
+
+Always returns the same 1x1 transparent GIF with `Cache-Control: no-store`,
+whether or not the token is known. An event is recorded only for a known
+token that is not revoked or expired. Repeat requests within 60 seconds count
+once. `HEAD` is answered but not recorded.
+
+### `POST /v1/installations`
+
+Creates an installation and returns `{ "id", "credential" }`. The credential
+is returned once and stored only as a hash, so it cannot be recovered. Keep
+it in the extension's local storage.
+
+This endpoint needs no credential, so it must sit behind rate limiting
+before the worker is deployed.
+
+### `POST /v1/tokens`
+
+Requires `Authorization: Bearer <credential>`.
+
+```json
+{ "tokenHashes": ["<sha-256 hex of a token>"], "expiresInDays": 90 }
+```
+
+The client generates each token (22 to 64 URL-safe characters, random) and
+sends only its SHA-256 hash, so the server does not see a token until its
+image is requested. `expiresInDays` is 30, 90 or 180. At most 100 hashes and
+16 KB per request. Hashes that already exist are left untouched. Returns
+`{ "registered", "expiresAt" }`.
 
 ## Detected or possibly automated
 
