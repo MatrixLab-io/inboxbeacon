@@ -24,6 +24,7 @@
   },
   "permissions": ["storage", "alarms", "notifications", "declarativeNetRequestWithHostAccess"],
   "host_permissions": [
+    "https://api.inboxbeacon.app/*",
     "https://inboxbeacon-worker.imtiazepu-official.workers.dev/*",
     "https://mail.zoho.com/*",
     "https://mail.zoho.eu/*",

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
+import { HOSTED_SERVER_OLD_URL, HOSTED_SERVER_URL } from '../api'
 import { editorBody, findEditor, insertPixel, parseAddress, readCompose, removePixels, SELECTORS } from './compose'
 
 const SERVER = 'https://t.example'
@@ -133,5 +134,11 @@ describe('tracking image', () => {
     expect(removePixels(body, SERVER)).toBe(1)
     expect(body.querySelectorAll('img')).toHaveLength(2)
     expect(removePixels(body, SERVER)).toBe(0)
+  })
+
+  it('removes the hosted server\u2019s tracking images on its old address too', () => {
+    body.insertAdjacentHTML('beforeend', `<img src="${HOSTED_SERVER_OLD_URL}/o/old.gif">`)
+    insertPixel(body, HOSTED_SERVER_URL, `${HOSTED_SERVER_URL}/o/new.gif`)
+    expect([...body.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual([`${HOSTED_SERVER_URL}/o/new.gif`])
   })
 })

@@ -8,7 +8,7 @@ description: Build the extension so it uses your own tracking server instead of 
 The tracking server address is set when the extension is built. There is no setting for it in the extension yet.
 
 1. In `apps/extension/src/api.ts`, set `DEFAULT_SERVER_URL` to your Worker's address, with no trailing slash.
-2. In `apps/extension/public/manifest.json`, replace the hosted server's address in `host_permissions` with yours, followed by `/*`.
+2. In `apps/extension/public/manifest.json`, replace the hosted server's two addresses in `host_permissions` (`https://api.inboxbeacon.app/*` and the `workers.dev` one) with yours, followed by `/*`.
 3. Rebuild with `npm run build -w @inboxbeacon/extension` and reload the extension in `chrome://extensions`.
 
 ## Existing history

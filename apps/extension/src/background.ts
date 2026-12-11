@@ -1,6 +1,6 @@
 import { createClient } from './api'
 import { EMAIL_SENT, PROVIDER_SEEN, SYNC_NOW } from './messages'
-import { SELF_OPEN_RULE_ID, selfOpenRule } from './self-opens'
+import { SELF_OPEN_RULE_IDS, selfOpenRules } from './self-opens'
 import { DEFAULT_STATE, defaultArea, loadState, savePreferences } from './storage'
 import { notificationsFor } from './notify'
 import { TEST_NOTIFICATION_ID } from './notification-check'
@@ -17,9 +17,9 @@ chrome.runtime.onInstalled.addListener(async () => {
   await blockSelfOpens(state.serverUrl)
 })
 
-/** Replaces the rule that keeps the user's own Zoho Mail views from being recorded as opens. */
+/** Replaces the rules that keep the user's own Zoho Mail views from being recorded as opens. */
 async function blockSelfOpens(serverUrl: string) {
-  await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [SELF_OPEN_RULE_ID], addRules: [selfOpenRule(serverUrl)] })
+  await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: SELF_OPEN_RULE_IDS, addRules: selfOpenRules(serverUrl) })
 }
 
 // Dynamic rules survive restarts; this re-applies the rule in case it was lost.

@@ -1,5 +1,5 @@
 import type { Notice, TrackedEmail } from '@inboxbeacon/ui'
-import { DEFAULT_SERVER_URL, type Installation } from './api'
+import { DEFAULT_SERVER_URL, HOSTED_SERVER_OLD_URL, HOSTED_SERVER_URL, type Installation } from './api'
 import type { NotificationCheck } from './notification-check'
 
 /** Preferences the extension owns. Everything here stays in this browser. */
@@ -60,6 +60,8 @@ export async function loadState(area: Area): Promise<ExtensionState> {
   return {
     ...DEFAULT_STATE,
     ...stored,
+    // The hosted server moved to its own domain; same server and data, so the stored credential still works.
+    ...(stored.serverUrl === HOSTED_SERVER_OLD_URL ? { serverUrl: HOSTED_SERVER_URL } : {}),
     preferences: { ...DEFAULT_STATE.preferences, ...(stored.preferences ?? {}) },
   }
 }

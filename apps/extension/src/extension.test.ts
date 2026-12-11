@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import type { Notice, TrackedEmail } from '@inboxbeacon/ui'
-import { createClient, DEFAULT_SERVER_URL, newToken, normalizeServerUrl, pixelUrl, ServerError, sha256Hex } from './api'
-import { selfOpenRule } from './self-opens'
+import {
+  createClient,
+  DEFAULT_SERVER_URL,
+  HOSTED_SERVER_OLD_URL,
+  HOSTED_SERVER_URL,
+  newToken,
+  normalizeServerUrl,
+  pixelUrl,
+  serverAddresses,
+  ServerError,
+  sha256Hex,
+} from './api'
+import { SELF_OPEN_RULE_IDS, selfOpenRules } from './self-opens'
 import { DEFAULT_STATE, loadState, memoryArea, savePreferences } from './storage'
 import { recentActivity, todaySummary } from './summary'
 import { isZohoMailUrl, ZOHO_MAIL_HOSTS, ZOHO_MAIL_URL } from './zoho'
@@ -82,6 +93,27 @@ describe('storage', () => {
     const state = await loadState(area)
     expect(state.preferences).toEqual({ ...DEFAULT_STATE.preferences, notifyEveryOpen: true })
     expect(state.serverUrl).toBe('https://own.example')
+  })
+
+  it('moves an install that stored the hosted server\u2019s old address to its new one', async () => {
+    const credential = { id: 'i', credential: 'c' }
+    const state = await loadState(memoryArea({ serverUrl: HOSTED_SERVER_OLD_URL, installation: credential }))
+    expect(state.serverUrl).toBe(HOSTED_SERVER_URL)
+    expect(state.installation).toEqual(credential)
+  })
+})
+
+describe('server addresses', () => {
+  it('uses the hosted server on its own domain', () => {
+    expect(DEFAULT_SERVER_URL).toBe('https://api.inboxbeacon.app')
+  })
+
+  it('treats the hosted server\u2019s old address as the same server', () => {
+    expect(serverAddresses(HOSTED_SERVER_URL)).toEqual([HOSTED_SERVER_URL, HOSTED_SERVER_OLD_URL])
+  })
+
+  it('gives a self-hosted server only its own address', () => {
+    expect(serverAddresses('https://own.example')).toEqual(['https://own.example'])
   })
 })
 
@@ -167,23 +199,32 @@ describe('Zoho Mail detection', () => {
 })
 
 describe('blocking the sender\u2019s own opens', () => {
-  const rule = selfOpenRule(DEFAULT_SERVER_URL)
+  const rules = selfOpenRules(HOSTED_SERVER_URL)
 
-  it('blocks only tracking images, only when requested from Zoho Mail', () => {
-    expect(rule.action).toEqual({ type: 'block' })
-    expect(rule.condition).toEqual({
-      urlFilter: `|${DEFAULT_SERVER_URL}/o/`,
-      resourceTypes: ['image'],
-      initiatorDomains: [...ZOHO_MAIL_HOSTS],
-    })
+  it('blocks only tracking images, only when requested from Zoho Mail, on both hosted addresses', () => {
+    expect(rules.map((rule) => rule.id)).toEqual(SELF_OPEN_RULE_IDS)
+    for (const [i, address] of [HOSTED_SERVER_URL, HOSTED_SERVER_OLD_URL].entries()) {
+      expect(rules[i].action).toEqual({ type: 'block' })
+      expect(rules[i].condition).toEqual({
+        urlFilter: `|${address}/o/`,
+        resourceTypes: ['image'],
+        initiatorDomains: [...ZOHO_MAIL_HOSTS],
+      })
+    }
   })
 
   it('follows a different tracking server', () => {
-    expect(selfOpenRule('https://own.example').condition.urlFilter).toBe('|https://own.example/o/')
+    const own = selfOpenRules('https://own.example')
+    expect(own).toHaveLength(1)
+    expect(own[0].condition.urlFilter).toBe('|https://own.example/o/')
   })
 
-  it('has the host access the rule needs: the tracking server and every Zoho Mail host', () => {
+  it('has the host access the rules need: both hosted addresses and every Zoho Mail host', () => {
     expect(manifest.permissions).toEqual(['storage', 'alarms', 'notifications', 'declarativeNetRequestWithHostAccess'])
-    expect(manifest.host_permissions).toEqual([`${DEFAULT_SERVER_URL}/*`, ...ZOHO_MAIL_HOSTS.map((host) => `https://${host}/*`)])
+    expect(manifest.host_permissions).toEqual([
+      `${HOSTED_SERVER_URL}/*`,
+      `${HOSTED_SERVER_OLD_URL}/*`,
+      ...ZOHO_MAIL_HOSTS.map((host) => `https://${host}/*`),
+    ])
   })
 })
