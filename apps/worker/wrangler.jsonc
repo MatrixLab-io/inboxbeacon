@@ -6,6 +6,12 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
+  // The hosted worker's domain, attached on deploy.
+  // Self-hosting: remove this, or use a domain in your own Cloudflare account.
+  "routes": [{ "pattern": "api.inboxbeacon.app", "custom_domain": true }],
+  // Keep the workers.dev address: emails already sent and older extension
+  // builds use it. Declaring routes would otherwise turn it off.
+  "workers_dev": true,
   // Rate limits. namespace_id is any positive integer that is unique in your
   // Cloudflare account. Counted per Cloudflare location, so limits are approximate.
   "ratelimits": [
