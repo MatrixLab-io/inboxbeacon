@@ -3,7 +3,21 @@
  * is tested directly against the worker's request handler.
  */
 
-export const DEFAULT_SERVER_URL = 'https://inboxbeacon-worker.imtiazepu-official.workers.dev'
+/** The hosted tracking server. */
+export const HOSTED_SERVER_URL = 'https://api.inboxbeacon.app'
+/**
+ * The hosted server's first address: the same Worker and data. Emails sent
+ * before the move carry tracking images on it, so it is still treated as the
+ * hosted server.
+ */
+export const HOSTED_SERVER_OLD_URL = 'https://inboxbeacon-worker.imtiazepu-official.workers.dev'
+
+/** Self-hosting: set this to your Worker's address. See the self-hosting docs. */
+export const DEFAULT_SERVER_URL = HOSTED_SERVER_URL
+
+/** Every address that reaches the server at serverUrl: tracking images on any of them belong to it. */
+export const serverAddresses = (serverUrl: string): string[] =>
+  serverUrl === HOSTED_SERVER_URL ? [HOSTED_SERVER_URL, HOSTED_SERVER_OLD_URL] : [serverUrl]
 
 export type ExpiryDays = 30 | 90 | 180
 

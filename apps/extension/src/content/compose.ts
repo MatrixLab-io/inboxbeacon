@@ -4,6 +4,7 @@
  * function copes with the element being missing.
  */
 import type { Person, Recipient } from '@inboxbeacon/ui'
+import { serverAddresses } from '../api'
 
 export const SELECTORS = {
   compose: '.zmCompose',
@@ -88,9 +89,12 @@ export function editorBody(root: Element): HTMLElement | null {
   return 'body' in found ? found.body : null
 }
 
-const isPixel = (img: HTMLImageElement, serverUrl: string) => (img.getAttribute('src') ?? '').startsWith(`${serverUrl}/o/`)
+const isPixel = (img: HTMLImageElement, serverUrl: string) => {
+  const src = img.getAttribute('src') ?? ''
+  return serverAddresses(serverUrl).some((address) => src.startsWith(`${address}/o/`))
+}
 
-/** Removes any tracking image of this server from the message. Returns how many were removed. */
+/** Removes any tracking image of this server, on any of its addresses, from the message. Returns how many were removed. */
 export function removePixels(body: HTMLElement, serverUrl: string): number {
   const found = [...body.querySelectorAll('img')].filter((img) => isPixel(img, serverUrl))
   for (const img of found) img.remove()
