@@ -4,8 +4,9 @@ A Cloudflare Worker that serves the tracking image and records open events
 in a D1 database.
 
 Status: all planned endpoints and rate limiting are in place. A hosted copy
-runs at `https://inboxbeacon-worker.imtiazepu-official.workers.dev`. No
-extension uses it yet.
+runs at `https://api.inboxbeacon.app`, and also at its original address,
+`https://inboxbeacon-worker.imtiazepu-official.workers.dev`, which stays on
+for emails already sent and older extension builds.
 
 One worker serves every user. Each user is an installation with its own
 credential, and can only read, revoke or delete its own tokens and events.
