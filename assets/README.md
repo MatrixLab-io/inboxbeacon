@@ -15,6 +15,7 @@ motion.
 | `branding/icon-mono-ink.svg`, `icon-mono-white.svg` | One-colour icon |
 | `branding/favicon.svg` | Favicon, heavier strokes for small sizes |
 | `icons/icon-16` to `icon-128` (`.svg`, `.png`) | Chrome extension icons |
+| `store/` | Chrome Web Store listing: text and privacy answers (`LISTING.md`), screenshots and promo tiles |
 
 ## Colour
 
