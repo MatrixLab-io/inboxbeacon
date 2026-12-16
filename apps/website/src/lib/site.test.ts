@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { coffeeHref, INSTALL_GUIDE, installHref } from './site'
+import { CHROME_STORE_URL, coffeeHref, INSTALL_GUIDE, INSTALL_URL, installHref } from './site'
 
 describe('installHref', () => {
+  it('sends "Add to Chrome" to the published listing', () => {
+    expect(installHref(CHROME_STORE_URL)).toBe(CHROME_STORE_URL)
+    expect(INSTALL_URL).toBe(CHROME_STORE_URL)
+  })
+
   it('opens the install guide while there is no store listing', () => {
     expect(installHref(undefined)).toBe(INSTALL_GUIDE)
     expect(installHref('')).toBe(INSTALL_GUIDE)
