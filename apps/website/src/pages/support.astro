@@ -13,6 +13,10 @@ const questions = [
     'That is almost always a mail security scanner or an image proxy fetching the email before the recipient sees it. InboxBeacon shows these as possible automated opens and doesn’t count them.',
   ],
   ['Someone replied, but I see no detected open. Why?', 'Their mail app probably blocks remote images. No detected open never means the email wasn’t read.'],
+  [
+    'Does it work in the Zoho Mail desktop or mobile app?',
+    'No. InboxBeacon is a Chrome extension, so it works in Zoho Mail on the web in Chrome on a computer. Emails sent from the desktop or mobile app aren’t tracked, and opening your own sent tracked email there counts as an open. Your recipients can read your email on any device.',
+  ],
   ['Does it work with Gmail or Outlook?', 'Not yet. Zoho Mail is supported today. Gmail and Outlook are coming soon and will be announced in the changelog when they work.'],
   [
     'Can I see which recipient opened the email?',
