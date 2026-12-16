@@ -1,5 +1,5 @@
 ---
-import { CHANGELOG_URL, GITHUB_URL, INSTALL_URL } from '../lib/site'
+import { CHANGELOG_URL, GITHUB_URL, INSTALL_LINK, INSTALL_URL } from '../lib/site'
 import { chrome, githubTile, icon, logoMark } from '../lib/svg'
 
 interface Props {
@@ -22,7 +22,7 @@ const links = [
     </div>
     <div class="navbar-end">
       <a href={GITHUB_URL} class="iconbtn hide-s" aria-label="InboxBeacon on GitHub"><Fragment set:html={githubTile(22)} /></a>
-      <a href={INSTALL_URL} class="btn btn-sm b-white hide-s"><Fragment set:html={chrome(18)} />Add to Chrome</a>
+      <a href={INSTALL_URL} {...INSTALL_LINK} class="btn btn-sm b-white hide-s"><Fragment set:html={chrome(18)} />Add to Chrome</a>
       <button type="button" class="iconbtn menu-btn" aria-expanded="false" aria-controls="menu" data-menu-btn>
         <span class="sr-only">Menu</span><span data-open><Fragment set:html={icon('menu', 20)} /></span><span data-close hidden><Fragment set:html={icon('close', 20)} /></span>
       </button>
@@ -30,7 +30,7 @@ const links = [
     <div id="menu" class="menu-panel" hidden>
       {links.map((l) => <a href={l.href} aria-current={l.id === current ? 'page' : undefined}>{l.label}</a>)}
       <a href={GITHUB_URL}><Fragment set:html={githubTile(20)} />Source on GitHub</a>
-      <a href={INSTALL_URL} class="btn btn-sm b-white" style="margin-top: 6px"><Fragment set:html={chrome(18)} />Add to Chrome</a>
+      <a href={INSTALL_URL} {...INSTALL_LINK} class="btn btn-sm b-white" style="margin-top: 6px"><Fragment set:html={chrome(18)} />Add to Chrome</a>
     </div>
   </nav>
 </header>
