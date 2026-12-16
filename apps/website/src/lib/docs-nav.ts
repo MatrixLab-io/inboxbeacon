@@ -27,6 +27,7 @@ export const DOCS_NAV: { group: string; items: NavItem[] }[] = [
   {
     group: 'Using InboxBeacon',
     items: [
+      { id: 'use-cases', label: 'Use cases' },
       { id: 'dashboard-and-history', label: 'Dashboard and history' },
       { id: 'notifications', label: 'Notifications' },
       { id: 'stop-tracking-and-delete', label: 'Stop tracking and delete' },
