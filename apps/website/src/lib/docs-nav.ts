@@ -10,9 +10,10 @@ export const DOCS_NAV: { group: string; items: NavItem[] }[] = [
     group: 'Getting started',
     items: [
       { id: 'introduction', label: 'Introduction' },
-      { id: 'install', label: 'Install the extension' },
-      { id: 'connect-zoho-mail', label: 'Connect Zoho Mail' },
-      { id: 'first-tracked-email', label: 'Your first tracked email' },
+      { id: 'install', label: '1. Install the extension' },
+      { id: 'connect-zoho-mail', label: '2. Connect Zoho Mail' },
+      { id: 'first-tracked-email', label: '3. Send a tracked email' },
+      { id: 'check-for-opens', label: '4. Check for opens' },
     ],
   },
   {
