@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CHROME_STORE_URL, coffeeHref, INSTALL_GUIDE, INSTALL_URL, installHref } from './site'
+import { CHROME_STORE_URL, coffeeHref, INSTALL_GUIDE, INSTALL_URL, installHref, softwareSchema } from './site'
 
 describe('installHref', () => {
   it('sends "Add to Chrome" to the published listing', () => {
@@ -40,5 +40,25 @@ describe('coffeeHref', () => {
     expect(coffeeHref('https://buymeacoffee.com/')).toBeNull()
     expect(coffeeHref('https://buymeacoffee.com.evil.example/someone')).toBeNull()
     expect(coffeeHref('https://example.com/coffee')).toBeNull()
+  })
+})
+
+describe('softwareSchema', () => {
+  it('describes a free Chrome extension with its store listing, and no ratings', () => {
+    const schema = softwareSchema('https://inboxbeacon.app', 'About it')
+    expect(schema).toMatchObject({
+      '@type': 'SoftwareApplication',
+      url: 'https://inboxbeacon.app/',
+      image: 'https://inboxbeacon.app/og-image.png',
+      operatingSystem: 'Chrome',
+      offers: { price: '0' },
+      downloadUrl: CHROME_STORE_URL,
+    })
+    expect(schema).not.toHaveProperty('aggregateRating')
+    expect(schema).not.toHaveProperty('review')
+  })
+
+  it('leaves out the download link when it is not a store listing', () => {
+    expect(softwareSchema('https://inboxbeacon.app', 'About it', INSTALL_GUIDE)).not.toHaveProperty('downloadUrl')
   })
 })

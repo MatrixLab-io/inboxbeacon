@@ -10,6 +10,14 @@ export const DOCS_SOURCE_URL = `${GITHUB_URL}/tree/main/apps/website/src/content
 export const SUPPORT_EMAIL = 'support@inboxbeacon.app'
 export const INSTALL_GUIDE = '/docs/install/'
 
+/** The image shown when a page is shared on Facebook, X, LinkedIn and others (public/og-image.png). */
+export const SHARE_IMAGE = {
+  path: '/og-image.png',
+  width: 1200,
+  height: 630,
+  alt: 'InboxBeacon: know what happens after you hit send. Email open tracking for Zoho Mail, honestly labelled. Free and open source.',
+}
+
 /** The extension's Chrome Web Store listing. */
 export const CHROME_STORE_URL = 'https://chromewebstore.google.com/detail/inboxbeacon/kogfenjomjgdpgnbbgcfbbgmajbendni'
 
@@ -32,3 +40,26 @@ export function coffeeHref(url: string | undefined): string | null {
 }
 
 export const COFFEE_URL = coffeeHref(import.meta.env.PUBLIC_BUY_ME_A_COFFEE_URL)
+
+/**
+ * Structured data for search engines (schema.org SoftwareApplication), placed on the home page.
+ * Only facts: no ratings or reviews, and the download link only when it is a Chrome Web Store listing.
+ */
+export function softwareSchema(site: URL | string, description: string, storeUrl: string = INSTALL_URL) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'InboxBeacon',
+    description,
+    url: new URL('/', site).href,
+    image: new URL(SHARE_IMAGE.path, site).href,
+    applicationCategory: 'BrowserApplication',
+    operatingSystem: 'Chrome',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    ...(storeUrl.startsWith('https://chromewebstore.google.com/') ? { downloadUrl: storeUrl, installUrl: storeUrl } : {}),
+    license: LICENSE_URL,
+    sameAs: [GITHUB_URL],
+    publisher: { '@type': 'Organization', name: 'MatrixLab', url: 'https://github.com/MatrixLab-io' },
+  }
+}

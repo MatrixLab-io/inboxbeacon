@@ -5,7 +5,7 @@ import StatusDemo from '../components/StatusDemo.astro'
 import Base from '../layouts/Base.astro'
 import { providerCubes } from '../lib/cubes'
 import { heroEnvelope } from '../lib/hero'
-import { COFFEE_URL, GITHUB_URL, INSTALL_URL } from '../lib/site'
+import { COFFEE_URL, GITHUB_URL, INSTALL_URL, softwareSchema } from '../lib/site'
 import { chrome, COLORS, githubTile, glowIcon, icon, STATUS, type IconName } from '../lib/svg'
 
 const features: [IconName, string, string][] = [
@@ -22,9 +22,14 @@ const statusText = {
   unavailable: 'Tracking unavailable',
 }
 const clone = 'git clone https://github.com/MatrixLab-io/inboxbeacon'
+const description =
+  'A free, open-source Chrome extension for Zoho Mail. See when your emails are opened, honestly labelled, with your history kept in your browser.'
+// JSON, not a script: browsers don't run it, so the Content-Security-Policy is unaffected. "<" is escaped so the text can't close the tag.
+const schema = JSON.stringify(softwareSchema(Astro.site!, description)).replace(/</g, '\\u003c')
 ---
 
-<Base title="InboxBeacon: know what happens after you hit send" description="A free, open-source Chrome extension for Zoho Mail. See when your emails are opened, honestly labelled, with your history kept in your browser.">
+<Base title="InboxBeacon: know what happens after you hit send" description={description}>
+  <script slot="head" type="application/ld+json" is:inline set:html={schema} />
   <div style="position: relative; overflow: hidden">
     <div aria-hidden="true" style="position: absolute; inset: 0 0 auto 0; height: 1100px; background: radial-gradient(60% 50% at 50% 8%, rgba(120,124,170,0.16), transparent 70%); pointer-events: none"></div>
 
