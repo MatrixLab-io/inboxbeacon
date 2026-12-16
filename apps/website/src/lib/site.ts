@@ -31,6 +31,17 @@ export function installHref(storeUrl: string | undefined): string {
 export const INSTALL_URL = installHref(import.meta.env.PUBLIC_CHROME_STORE_URL || CHROME_STORE_URL)
 
 /**
+ * Link attributes for "Add to Chrome": the store opens in a new tab so the website stays open;
+ * the install guide fallback is on this site and opens in the same tab. `noopener` without
+ * `noreferrer`, so the store still sees visits coming from the website.
+ */
+export function installLinkAttrs(href: string): { target?: '_blank'; rel?: string } {
+  return /^https:\/\//.test(href) ? { target: '_blank', rel: 'noopener' } : {}
+}
+
+export const INSTALL_LINK = installLinkAttrs(INSTALL_URL)
+
+/**
  * The maintainer's Buy Me a Coffee page, from PUBLIC_BUY_ME_A_COFFEE_URL at build time.
  * Null when unset or not a buymeacoffee.com page: the coffee card and footer link are then not shown.
  */

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { CHROME_STORE_URL, coffeeHref, INSTALL_GUIDE, INSTALL_URL, installHref, softwareSchema } from './site'
+import {
+  CHROME_STORE_URL,
+  coffeeHref,
+  INSTALL_GUIDE,
+  INSTALL_LINK,
+  INSTALL_URL,
+  installHref,
+  installLinkAttrs,
+  softwareSchema,
+} from './site'
 
 describe('installHref', () => {
   it('sends "Add to Chrome" to the published listing', () => {
@@ -21,6 +30,17 @@ describe('installHref', () => {
   it('ignores anything that is not a Chrome Web Store link', () => {
     expect(installHref('https://example.com/inboxbeacon')).toBe(INSTALL_GUIDE)
     expect(installHref('javascript:alert(1)')).toBe(INSTALL_GUIDE)
+  })
+})
+
+describe('installLinkAttrs', () => {
+  it('opens the Chrome Web Store in a new tab', () => {
+    expect(installLinkAttrs(CHROME_STORE_URL)).toEqual({ target: '_blank', rel: 'noopener' })
+    expect(INSTALL_LINK).toEqual({ target: '_blank', rel: 'noopener' })
+  })
+
+  it('keeps the install guide in the same tab', () => {
+    expect(installLinkAttrs(INSTALL_GUIDE)).toEqual({})
   })
 })
 

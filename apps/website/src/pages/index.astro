@@ -5,7 +5,7 @@ import StatusDemo from '../components/StatusDemo.astro'
 import Base from '../layouts/Base.astro'
 import { providerCubes } from '../lib/cubes'
 import { heroEnvelope } from '../lib/hero'
-import { COFFEE_URL, GITHUB_URL, INSTALL_URL, softwareSchema } from '../lib/site'
+import { COFFEE_URL, GITHUB_URL, INSTALL_LINK, INSTALL_URL, softwareSchema } from '../lib/site'
 import { chrome, COLORS, githubTile, glowIcon, icon, STATUS, type IconName } from '../lib/svg'
 
 const features: [IconName, string, string][] = [
@@ -40,7 +40,7 @@ const schema = JSON.stringify(softwareSchema(Astro.site!, description)).replace(
         A free, open-source Chrome extension for Zoho Mail. See when your emails are opened, honestly labelled, with your history kept in your browser.
       </p>
       <div class="in d3" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px">
-        <a href={INSTALL_URL} class="btn b-white"><Fragment set:html={chrome(22)} />Add to Chrome, it’s free</a>
+        <a href={INSTALL_URL} {...INSTALL_LINK} class="btn b-white"><Fragment set:html={chrome(22)} />Add to Chrome, it’s free</a>
         <a href="/docs/introduction/" class="btn b-line"><Fragment set:html={icon('book', 18)} />Read the docs</a>
       </div>
       <p class="in d4 mono" style="margin: 22px 0 0; font-size: 13px; color: var(--subtle)">No sign-up. Zoho Mail today, Gmail and Outlook coming soon.</p>
@@ -118,7 +118,7 @@ const schema = JSON.stringify(softwareSchema(Astro.site!, description)).replace(
       <div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(40% 60% at 50% 60%, rgba(255,197,61,0.12), transparent 70%); pointer-events: none"></div>
       <h2 class="h2" style="position: relative; font-size: clamp(36px, 6vw, 52px); max-width: 16ch">Send with a little more certainty.</h2>
       <div style="position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
-        <a href={INSTALL_URL} class="btn b-white"><Fragment set:html={chrome(22)} />Add to Chrome</a>
+        <a href={INSTALL_URL} {...INSTALL_LINK} class="btn b-white"><Fragment set:html={chrome(22)} />Add to Chrome</a>
         <a href="/docs/introduction/" class="btn b-line"><Fragment set:html={icon('book', 18)} />Read the docs</a>
       </div>
     </section>
