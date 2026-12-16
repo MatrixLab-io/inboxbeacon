@@ -1,0 +1,45 @@
+name: Deployment check
+
+# Cloudflare Workers Builds deploys main and reports a "Workers Builds: <name>"
+# check on the commit. That only says the upload worked. When one succeeds,
+# this probes production, so a release that deployed but doesn't work shows up
+# red here and emails the maintainer. It also runs daily as an uptime check.
+# The probes are read-only: see .github/scripts/check-deployment.sh.
+on:
+  check_run:
+    types: [completed]
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  website:
+    name: Live website
+    if: >-
+      github.event_name != 'check_run' ||
+      (github.event.check_run.name == 'Workers Builds: inboxbeacon-website' &&
+      github.event.check_run.conclusion == 'success' &&
+      github.event.check_run.check_suite.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Probe https://inboxbeacon.app
+        run: .github/scripts/check-deployment.sh website
+
+  worker:
+    name: Live tracking server
+    if: >-
+      github.event_name != 'check_run' ||
+      (github.event.check_run.name == 'Workers Builds: inboxbeacon-worker' &&
+      github.event.check_run.conclusion == 'success' &&
+      github.event.check_run.check_suite.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Probe https://api.inboxbeacon.app
+        run: .github/scripts/check-deployment.sh worker

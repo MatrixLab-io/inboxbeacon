@@ -74,6 +74,27 @@ Active now:
 Workflows use `pull_request`, never `pull_request_target`, so code from a fork
 always runs without access to secrets.
 
+## Deployment
+
+Cloudflare Workers Builds deploys `main`: the website (`inboxbeacon-website`)
+on every merge, the tracking server (`inboxbeacon-worker`) when its code or the
+lockfile changes. Each build reports a `Workers Builds: <name>` check on the
+commit.
+
+When one of those succeeds, the `Deployment check` workflow probes production:
+pages, the `/docs/` redirect, the security headers and the store link on
+inboxbeacon.app; and `robots.txt`, a tracking image (with a HEAD request, which
+is never recorded as an open) and the API's credential check on
+api.inboxbeacon.app. It also runs daily and can be started by hand from the
+Actions tab. A failure shows red there and is emailed to the maintainer.
+
+Run the same probes locally:
+
+```bash
+.github/scripts/check-deployment.sh website
+.github/scripts/check-deployment.sh worker
+```
+
 ## Maintainer checklist before merging
 
 - [ ] One issue, one concern in the diff.
