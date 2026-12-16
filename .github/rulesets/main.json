@@ -51,6 +51,15 @@
           },
           {
             "context": "Type check and build"
+          },
+          {
+            "context": "CodeQL (javascript-typescript)"
+          },
+          {
+            "context": "CodeQL (actions)"
+          },
+          {
+            "context": "Dependency review"
           }
         ]
       }

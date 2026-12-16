@@ -45,7 +45,8 @@ Active now, sized for a single maintainer:
   author approve their own pull request.
 - Conversations must be resolved.
 - Linear history, squash merges only.
-- Required checks: `Branch, title and linked issue`, `Type check and build`.
+- Required checks: `Branch, title and linked issue`, `Type check and build`,
+  `CodeQL (javascript-typescript)`, `CodeQL (actions)`, `Dependency review`.
 - No force pushes, no deletion.
 - Organisation owners and repository admins can always bypass these rules,
   so a maintainer can never be locked out. Contributors cannot.
