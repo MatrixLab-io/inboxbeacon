@@ -10,16 +10,17 @@ export const DOCS_SOURCE_URL = `${GITHUB_URL}/tree/main/apps/website/src/content
 export const SUPPORT_EMAIL = 'support@inboxbeacon.app'
 export const INSTALL_GUIDE = '/docs/install/'
 
-/**
- * Where "Add to Chrome" goes. The Chrome Web Store listing does not exist yet, so the
- * button opens the install guide. Set PUBLIC_CHROME_STORE_URL at build time once it does.
- */
+/** The extension's Chrome Web Store listing. */
+export const CHROME_STORE_URL = 'https://chromewebstore.google.com/detail/inboxbeacon/kogfenjomjgdpgnbbgcfbbgmajbendni'
+
+/** Where "Add to Chrome" goes: a Chrome Web Store listing, or the install guide for anything else. */
 export function installHref(storeUrl: string | undefined): string {
   const url = storeUrl?.trim()
   return url && /^https:\/\/chromewebstore\.google\.com\//.test(url) ? url : INSTALL_GUIDE
 }
 
-export const INSTALL_URL = installHref(import.meta.env.PUBLIC_CHROME_STORE_URL)
+/** PUBLIC_CHROME_STORE_URL overrides the listing, for a fork that publishes its own. */
+export const INSTALL_URL = installHref(import.meta.env.PUBLIC_CHROME_STORE_URL || CHROME_STORE_URL)
 
 /**
  * The maintainer's Buy Me a Coffee page, from PUBLIC_BUY_ME_A_COFFEE_URL at build time.

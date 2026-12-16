@@ -5,11 +5,15 @@ description: InboxBeacon runs in Chrome on your computer. Installing takes a few
 
 ## From the Chrome Web Store
 
-InboxBeacon isn't in the Chrome Web Store yet. Until it is, install it from GitHub as described below. This page will link to the listing once it's published.
+1. Open [InboxBeacon in the Chrome Web Store](https://chromewebstore.google.com/detail/inboxbeacon/kogfenjomjgdpgnbbgcfbbgmajbendni).
+2. Choose **Add to Chrome**, then **Add extension**. Chrome lists what the extension can access; [Extension permissions](/docs/extension-permissions/) explains each one.
+3. Choose the puzzle icon next to the address bar, then the pin next to InboxBeacon, so the beacon icon stays in the toolbar.
+
+Chrome keeps it up to date.
 
 ## From GitHub
 
-Build the extension from the source code, then load it into Chrome. You need [Node.js](https://nodejs.org) 22 or later.
+To run your own build, for example with your own tracking server, build the extension from the source code, then load it into Chrome. You need [Node.js](https://nodejs.org) 22 or later.
 
 ```
 git clone https://github.com/MatrixLab-io/inboxbeacon
