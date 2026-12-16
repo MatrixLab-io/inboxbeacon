@@ -738,6 +738,18 @@ a:hover .gtile {
   font-size: 13px;
   color: var(--fg);
 }
+/* Screenshots in the docs. The popup is shown at its real size. */
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 4px 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line2);
+}
+.prose img[alt^='The InboxBeacon popup'] {
+  width: 380px;
+}
 /* A note: a blockquote in Markdown. */
 .prose blockquote {
   display: flex;
