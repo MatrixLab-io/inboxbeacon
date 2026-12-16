@@ -131,6 +131,8 @@ name must match the issue the pull request closes.
 | Linked issue | Exactly one `Closes #N`, matching the branch, and the issue is open   |
 | Template     | No required section left empty                                        |
 | CI           | Formatting, type check, lint, tests and build                         |
+| CodeQL       | No security problems found by static analysis                         |
+| Dependencies | No new dependency with a known moderate or higher vulnerability       |
 
 These are required: a pull request that fails any of them can't be merged, and
 isn't reviewed until it is fixed. Run `npm run format:check`, `npm run
