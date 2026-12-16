@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/branding/logo-animated-light.svg" alt="InboxBeacon" width="320">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/logo-animated-dark.svg">
+    <img src="assets/branding/logo-animated-light.svg" alt="InboxBeacon" width="320">
+  </picture>
 </p>
 
 <p align="center"><strong>Know what happens after you hit send.</strong><br>
