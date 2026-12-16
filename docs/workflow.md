@@ -63,3 +63,4 @@ reporting under **Settings → Code security**.
 - [ ] No new central storage of user data, no new paid or mandatory service.
 - [ ] Screenshots present for UI changes.
 - [ ] `CHANGELOG.md` updated for user-visible changes.
+
