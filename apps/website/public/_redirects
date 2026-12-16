@@ -1,0 +1,4 @@
+# Real HTTP redirects, served by Cloudflare before any page (Workers static assets).
+# /docs/ has no page of its own: the docs start at the introduction.
+/docs /docs/introduction/ 301
+/docs/ /docs/introduction/ 301
