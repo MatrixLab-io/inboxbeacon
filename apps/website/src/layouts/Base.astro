@@ -5,6 +5,7 @@ import '@fontsource-variable/sora'
 import '../styles/site.css'
 import Footer from '../components/Footer.astro'
 import Navbar from '../components/Navbar.astro'
+import { ClientRouter } from 'astro:transitions'
 import { SHARE_IMAGE } from '../lib/site'
 
 interface Props {
@@ -48,6 +49,7 @@ const shareImage = new URL(SHARE_IMAGE.path, Astro.site)
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareImage} />
     <meta name="twitter:image:alt" content={SHARE_IMAGE.alt} />
+    <ClientRouter />
     <slot name="head" />
   </head>
   <body>
