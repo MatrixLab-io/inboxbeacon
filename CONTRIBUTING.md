@@ -28,6 +28,58 @@ and asked to be split.
 InboxBeacon is deliberately small. It is not a CRM, marketing platform or bulk
 sender, and requests that move it in that direction will be declined.
 
+## Fork and clone
+
+You can't push to this repository directly. Work in your own fork and open a
+pull request from it. This is the usual GitHub open-source flow.
+
+1. Choose **Fork** at the top of the repository page.
+2. Clone your fork and add this repository as `upstream`:
+
+   ```bash
+   git clone https://github.com/<your-username>/inboxbeacon.git
+   cd inboxbeacon
+   git remote add upstream https://github.com/MatrixLab-io/inboxbeacon.git
+   ```
+
+3. Before each new branch, update `main` from `upstream`:
+
+   ```bash
+   git checkout main
+   git pull upstream main
+   git push origin main
+   ```
+
+4. Create a branch (see below), commit, and push it to your fork:
+
+   ```bash
+   git checkout -b fix/57-duplicate-open-events
+   git push -u origin fix/57-duplicate-open-events
+   ```
+
+5. Open a pull request from your fork's branch into `MatrixLab-io/inboxbeacon`
+   `main`. GitHub offers a **Compare & pull request** button after the push.
+
+If `main` moves on while your pull request is open, rebase rather than merge:
+
+```bash
+git fetch upstream
+git rebase upstream/main
+git push --force-with-lease
+```
+
+### What happens when you open a pull request
+
+- If it's your first contribution, the checks wait until a maintainer approves
+  running them. This is a GitHub safeguard for public repositories.
+- The checks run with read-only access. Nothing in a pull request can reach
+  secrets or write to the repository.
+- **The pull request can't be merged until every required check passes.** A
+  red check means the merge button stays disabled. Read the check's summary,
+  fix the problem, and push to the same branch; the checks run again.
+- A maintainer adds the area and size labels, because pull requests from forks
+  can't add labels themselves.
+
 ## Branches
 
 Create your branch from an up-to-date `main` and name it:
@@ -78,9 +130,12 @@ name must match the issue the pull request closes.
 | PR title     | Sentence case, imperative, no trailing period, 72 characters or fewer |
 | Linked issue | Exactly one `Closes #N`, matching the branch, and the issue is open   |
 | Template     | No required section left empty                                        |
-| CI           | Type check, lint, tests and build                                     |
+| CI           | Formatting, type check, lint, tests and build                         |
 
-A pull request that fails these is not reviewed until it is fixed.
+These are required: a pull request that fails any of them can't be merged, and
+isn't reviewed until it is fixed. Run `npm run format:check`, `npm run
+typecheck`, `npm run lint`, `npm test` and `npm run build` locally to catch
+problems before you push.
 
 ## Project rules that reviewers will hold you to
 
