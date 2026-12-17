@@ -1,8 +1,9 @@
 # InboxBeacon website
 
 The site for [inboxbeacon.app](https://inboxbeacon.app): home page, docs, privacy policy and support. Built with
-[Astro](https://astro.build) as static HTML. It loads nothing from other hosts: fonts are self-hosted, and there are no
-analytics or cookies.
+[Astro](https://astro.build) as static HTML. Fonts are self-hosted and there are no cookies. The only thing loaded from
+another host is Cloudflare Web Analytics (cookieless visit counts), which Cloudflare adds to each page; `public/_headers`
+allows it in the Content-Security-Policy.
 
 Served at https://inboxbeacon.app by a Cloudflare Worker with static assets (`wrangler.jsonc`).
 

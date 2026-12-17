@@ -7,7 +7,7 @@ const sections = [
   {
     id: 'summary',
     title: 'Summary',
-    html: `<p>InboxBeacon is a Chrome extension that detects when a tracking image in an email you send from Zoho Mail is requested. It is built to know as little as possible: the details of your emails stay in your browser, and the tracking server stores only what it needs to record that an image was requested.</p><p>There is no account, no advertising and no analytics in the extension or on this website.</p>`,
+    html: `<p>InboxBeacon is a Chrome extension that detects when a tracking image in an email you send from Zoho Mail is requested. It is built to know as little as possible: the details of your emails stay in your browser, and the tracking server stores only what it needs to record that an image was requested.</p><p>There is no account, no advertising and no analytics in the extension. This website counts visits with Cloudflare Web Analytics, which sets no cookies (see <a href="#website">This website</a>).</p>`,
   },
   {
     id: 'browser',
@@ -40,6 +40,11 @@ const sections = [
     html: `<ul><li><strong>Storage</strong> to keep your history and settings on your computer</li><li><strong>Notifications</strong> to tell you when an open is detected</li><li><strong>Alarms</strong> to check for new events once a minute</li><li><strong>Access to Zoho Mail</strong> to add the tracking control to the compose window. It reads only the email being sent: sender, recipients and subject, which stay in your browser.</li><li><strong>Blocking requests in Zoho Mail</strong> so that viewing your own sent email doesn’t count as an open</li><li><strong>Access to the tracking server</strong> to register tokens and read your events</li></ul>`,
   },
   {
+    id: 'website',
+    title: 'This website',
+    html: `<p>inboxbeacon.app uses Cloudflare Web Analytics to count visits. For each page view it records the page, the referring site, the country, the browser and device type, and how fast the page loaded. It sets no cookies, uses no local storage and does not follow you across other websites. We see only totals, not individual visitors.</p><p>The website has no account, no advertising and no forms, and it loads nothing else from other hosts.</p>`,
+  },
+  {
     id: 'providers',
     title: 'Service providers',
     html: `<p>The hosted tracking server and this website run on Cloudflare, which processes requests to deliver them. If you run your own tracking server, your data goes to your Cloudflare account instead.</p>`,
@@ -55,7 +60,7 @@ const sections = [
 <Base title="Privacy policy · InboxBeacon" description="What InboxBeacon keeps in your browser, what the tracking server stores, and what it never stores." current="privacy">
   <div class="w" style="padding-top: 64px; padding-bottom: 40px">
     <h1 class="h2" style="font-size: clamp(40px, 6vw, 52px)">Privacy policy</h1>
-    <p class="mono" style="margin: 12px 0 0; font-size: 13px; color: var(--subtle)">Last updated December 11, 2026</p>
+    <p class="mono" style="margin: 12px 0 0; font-size: 13px; color: var(--subtle)">Last updated December 18, 2026</p>
   </div>
   <div class="w" style="display: flex; gap: 64px; align-items: flex-start; padding-bottom: 96px; line-height: 1.7">
     <nav aria-label="On this page" class="toc" style="position: sticky; top: 96px; flex: 0 0 230px; font-size: 14px" data-toc>
