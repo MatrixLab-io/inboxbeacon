@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config'
 
-// Static site for inboxbeacon.app. No server code, no analytics, no third-party requests.
+// Static site for inboxbeacon.app. No server code, no cookies. The only third-party request is Cloudflare Web Analytics,
+// which Cloudflare injects at the edge (allowed in public/_headers).
 export default defineConfig({
   site: 'https://inboxbeacon.app',
   trailingSlash: 'always',
