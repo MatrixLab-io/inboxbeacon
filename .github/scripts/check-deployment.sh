@@ -51,7 +51,7 @@ body() {
 case "$target" in
   website)
     base="${2:-https://inboxbeacon.app}"
-    for path in / /docs/introduction/ /docs/install/ /docs/use-cases/ /privacy/ /support/ /sitemap.xml /robots.txt /og-image.png; do
+    for path in / /docs/introduction/ /docs/install/ /docs/use-cases/ /privacy/ /support/ /sitemap.xml /robots.txt /og-image.png /favicon.svg /favicon.ico /favicon-96x96.png; do
       check "GET $path is 200" status "$base$path" 200
     done
     check "/docs/ redirects to the introduction" header "$base/docs/" '^location: (https://[^/]+)?/docs/introduction/$'
